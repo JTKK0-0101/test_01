@@ -1,0 +1,370 @@
+{
+ "n_meta_papers": 632,
+ "n_fulltext_papers": 534,
+ "n_figures": 4996,
+ "unique_papers_total": 1155,
+ "meta_by_journal": {
+  "Coastal Engineering": 90,
+  "Coastal Engineering Journal": 60,
+  "J. Waterway Port Coastal Ocean Eng. (ASCE)": 60,
+  "JGR: Oceans": 50,
+  "Estuarine, Coastal and Shelf Science": 50,
+  "Marine Geology": 40,
+  "Applied Ocean Research": 40,
+  "Journal of Coastal Research": 40,
+  "Natural Hazards and Earth System Sciences": 35,
+  "Ocean Engineering": 34,
+  "Frontiers in Marine Science": 30,
+  "Ocean Modelling": 30,
+  "Continental Shelf Research": 30,
+  "J. Marine Science and Engineering (MDPI)": 23,
+  "Geomorphology": 20
+ },
+ "meta_by_year": {
+  "2019": 221,
+  "2020": 188,
+  "2021": 105,
+  "2022": 59,
+  "2023": 31,
+  "2024": 25,
+  "2025": 2,
+  "2026": 1
+ },
+ "meta_topics_top15": {
+  "Coastal and Marine Dynamics": 201,
+  "Earthquake and Tsunami Effects": 59,
+  "Oceanographic and Atmospheric Processes": 46,
+  "Coastal wetland ecosystem dynamics": 38,
+  "Ocean Waves and Remote Sensing": 33,
+  "Wave and Wind Energy Systems": 25,
+  "Marine Plankton and Biogeochemistry": 24,
+  "Flood Risk Assessment and Management": 23,
+  "Tropical and Extratropical Cyclones Research": 18,
+  "Fluid Dynamics Simulations and Interactions": 17,
+  "Hydrology and Sediment Transport Processes": 15,
+  "Geological formations and processes": 9,
+  "Microplastics and Plastic Pollution": 8,
+  "Marine and coastal plant biology": 8,
+  "Geotechnical Engineering and Soil Mechanics": 5
+ },
+ "fulltext_by_journal_top20": {
+  "Sci Rep": 115,
+  "NHESS": 89,
+  "ESURF": 67,
+  "OS": 61,
+  "Sci Data": 30,
+  "PLoS One": 25,
+  "Nat Commun": 22,
+  "Camb Prism Coast Futur": 15,
+  "Sci Adv": 11,
+  "Data Brief": 8,
+  "Environ Monit Assess": 7,
+  "Sensors (Basel)": 6,
+  "Heliyon": 6,
+  "Nat Hazards (Dordr)": 5,
+  "Nature": 4,
+  "Environ Sci Technol": 4,
+  "MethodsX": 3,
+  "Environ Manage": 3,
+  "Proc Natl Acad Sci U S A": 3,
+  "PNAS Nexus": 3
+ },
+ "fulltext_by_year": {
+  "2019": 12,
+  "2020": 28,
+  "2021": 36,
+  "2022": 50,
+  "2023": 56,
+  "2024": 86,
+  "2025": 139,
+  "2026": 127
+ },
+ "figs_per_paper": {
+  "count": 534.0,
+  "mean": 9.36,
+  "std": 5.55,
+  "min": 1.0,
+  "25%": 6.0,
+  "50%": 9.0,
+  "75%": 12.0,
+  "max": 76.0
+ },
+ "figure_types": {
+  "map_study_area": {
+   "label_ko": "연구지역/위치도",
+   "pct_papers": 70.2,
+   "pct_figures_multilabel": 14.0,
+   "pct_figures_primary": 4.4
+  },
+  "parametric": {
+   "label_ko": "변수 관계(x-y)/민감도",
+   "pct_papers": 59.6,
+   "pct_figures_multilabel": 15.6,
+   "pct_figures_primary": 4.1
+  },
+  "time_series": {
+   "label_ko": "시계열",
+   "pct_papers": 53.7,
+   "pct_figures_multilabel": 16.0,
+   "pct_figures_primary": 6.2
+  },
+  "schematic": {
+   "label_ko": "모식도/실험 배치도",
+   "pct_papers": 48.9,
+   "pct_figures_multilabel": 9.1,
+   "pct_figures_primary": 7.3
+  },
+  "model_validation": {
+   "label_ko": "모델 검증(관측 vs 계산)",
+   "pct_papers": 45.7,
+   "pct_figures_multilabel": 11.0,
+   "pct_figures_primary": 9.2
+  },
+  "spatial_field": {
+   "label_ko": "공간분포(contour/색상장)",
+   "pct_papers": 44.2,
+   "pct_figures_multilabel": 10.3,
+   "pct_figures_primary": 4.7
+  },
+  "statistics": {
+   "label_ko": "통계분포/극치",
+   "pct_papers": 43.4,
+   "pct_figures_multilabel": 11.6,
+   "pct_figures_primary": 8.4
+  },
+  "bar_chart": {
+   "label_ko": "막대/성능비교",
+   "pct_papers": 39.1,
+   "pct_figures_multilabel": 8.2,
+   "pct_figures_primary": 1.8
+  },
+  "bathymetry": {
+   "label_ko": "수심/지형도",
+   "pct_papers": 35.8,
+   "pct_figures_multilabel": 7.3,
+   "pct_figures_primary": 1.8
+  },
+  "photo": {
+   "label_ko": "사진/현장·실험 영상",
+   "pct_papers": 34.3,
+   "pct_figures_multilabel": 8.5,
+   "pct_figures_primary": 8.5
+  },
+  "profile": {
+   "label_ko": "단면/횡단면",
+   "pct_papers": 32.6,
+   "pct_figures_multilabel": 9.4,
+   "pct_figures_primary": 3.6
+  },
+  "projection": {
+   "label_ko": "미래전망/시나리오",
+   "pct_papers": 28.7,
+   "pct_figures_multilabel": 8.4,
+   "pct_figures_primary": 1.8
+  },
+  "flowchart": {
+   "label_ko": "흐름도/프레임워크",
+   "pct_papers": 28.3,
+   "pct_figures_multilabel": 3.7,
+   "pct_figures_primary": 3.4
+  },
+  "vector_field": {
+   "label_ko": "벡터/유속장",
+   "pct_papers": 26.0,
+   "pct_figures_multilabel": 4.9,
+   "pct_figures_primary": 2.4
+  },
+  "shoreline": {
+   "label_ko": "해안선 변화",
+   "pct_papers": 20.8,
+   "pct_figures_multilabel": 6.6,
+   "pct_figures_primary": 3.7
+  },
+  "morph_change": {
+   "label_ko": "지형변화(침식/퇴적)",
+   "pct_papers": 19.3,
+   "pct_figures_multilabel": 4.7,
+   "pct_figures_primary": 1.9
+  },
+  "mesh_grid": {
+   "label_ko": "계산격자/모델영역",
+   "pct_papers": 16.7,
+   "pct_figures_multilabel": 2.3,
+   "pct_figures_primary": 1.8
+  },
+  "risk_map": {
+   "label_ko": "위험/취약성 지도",
+   "pct_papers": 16.7,
+   "pct_figures_multilabel": 4.0,
+   "pct_figures_primary": 2.1
+  },
+  "scatter_1to1": {
+   "label_ko": "산점도(1:1)",
+   "pct_papers": 11.8,
+   "pct_figures_multilabel": 2.2,
+   "pct_figures_primary": 1.3
+  },
+  "spectrum": {
+   "label_ko": "스펙트럼/주파수",
+   "pct_papers": 11.4,
+   "pct_figures_multilabel": 2.0,
+   "pct_figures_primary": 1.6
+  },
+  "wave_kinematics": {
+   "label_ko": "파형/수면변위·압력",
+   "pct_papers": 10.1,
+   "pct_figures_multilabel": 2.8,
+   "pct_figures_primary": 0.9
+  },
+  "three_d": {
+   "label_ko": "3D 시각화",
+   "pct_papers": 6.6,
+   "pct_figures_multilabel": 1.2,
+   "pct_figures_primary": 0.2
+  },
+  "directional_rose": {
+   "label_ko": "파향/풍향 장미도",
+   "pct_papers": 6.2,
+   "pct_figures_multilabel": 0.9,
+   "pct_figures_primary": 0.4
+  },
+  "heatmap_matrix": {
+   "label_ko": "히트맵/행렬",
+   "pct_papers": 4.7,
+   "pct_figures_multilabel": 0.6,
+   "pct_figures_primary": 0.2
+  },
+  "hovmoller_stack": {
+   "label_ko": "시공간도(Hovmöller/timestack)",
+   "pct_papers": 1.5,
+   "pct_figures_multilabel": 0.3,
+   "pct_figures_primary": 0.2
+  }
+ },
+ "n_panels": {
+  "count": 4996.0,
+  "mean": 2.24,
+  "std": 1.95,
+  "min": 1.0,
+  "25%": 1.0,
+  "50%": 1.0,
+  "75%": 3.0,
+  "max": 12.0
+ },
+ "multi_panel_pct": 44.7,
+ "panel_dist": {
+  "1": 55.3,
+  "2": 15.8,
+  "3": 9.2,
+  "4": 8.5,
+  "5": 2.9,
+  "6": 4.1,
+  "7": 0.7,
+  "8": 1.3,
+  "9": 2.1
+ },
+ "copernicus_double_column_pct": 68.1,
+ "caption_words": {
+  "count": 4996.0,
+  "mean": 62.0,
+  "std": 48.6,
+  "min": 1.0,
+  "25%": 27.0,
+  "50%": 50.0,
+  "75%": 85.0,
+  "max": 500.0
+ },
+ "style_cues_pct_figs": {
+  "s_markers": 23.6,
+  "s_legend_in_caption": 19.2,
+  "s_stations": 15.9,
+  "s_shading_uncertainty": 10.2,
+  "s_dashed_line": 9.1,
+  "s_solid_line": 4.4,
+  "s_colorbar_mention": 3.5,
+  "s_arrows": 3.5,
+  "s_inset": 2.7,
+  "s_dotted_line": 2.2,
+  "s_one_to_one_line": 0.4
+ },
+ "colour_words_pct_figs": {
+  "c_red": 17.8,
+  "c_blue": 16.6,
+  "c_black": 14.2,
+  "c_green": 8.5,
+  "c_grey": 6.8,
+  "c_orange": 4.9,
+  "c_yellow": 4.0,
+  "c_purple": 2.4,
+  "c_pink": 1.3,
+  "c_magenta": 0.8,
+  "c_brown": 0.8,
+  "c_cyan": 0.4
+ },
+ "n_images_analysed": 2113,
+ "n_image_papers": 199,
+ "n_colormap_images": 431,
+ "grayscale_pct": 9.5,
+ "aspect": {
+  "count": 2113.0,
+  "mean": 1.58,
+  "std": 0.74,
+  "min": 0.34,
+  "25%": 1.03,
+  "50%": 1.41,
+  "75%": 1.94,
+  "max": 6.49
+ },
+ "aspect_by_double_col": {
+  "false": 1.23,
+  "true": 1.54
+ },
+ "colormap_share_of_images_pct": 20.4,
+ "colormap_dist_pct": {
+  "RdBu/coolwarm(diverging)": 29.2,
+  "jet": 27.1,
+  "Blues/sequential-1hue": 18.6,
+  "viridis": 6.5,
+  "Spectral/RdYlBu": 6.0,
+  "parula(MATLAB)": 5.8,
+  "turbo": 2.3,
+  "plasma/inferno/magma": 2.1,
+  "terrain/earth": 1.9,
+  "rainbow/hsv": 0.5
+ },
+ "colormap_by_type": {
+  "bar_chart": "RdBu/coolwarm(diverging)",
+  "bathymetry": "Spectral/RdYlBu",
+  "directional_rose": "RdBu/coolwarm(diverging)",
+  "flowchart": "RdBu/coolwarm(diverging)",
+  "heatmap_matrix": "Blues/sequential-1hue",
+  "hovmoller_stack": "RdBu/coolwarm(diverging)",
+  "map_study_area": "RdBu/coolwarm(diverging)",
+  "mesh_grid": "RdBu/coolwarm(diverging)",
+  "model_validation": "Blues/sequential-1hue",
+  "morph_change": "RdBu/coolwarm(diverging)",
+  "other": "RdBu/coolwarm(diverging)",
+  "parametric": "RdBu/coolwarm(diverging)",
+  "photo": "Blues/sequential-1hue",
+  "profile": "Blues/sequential-1hue",
+  "projection": "jet",
+  "risk_map": "jet",
+  "scatter_1to1": "RdBu/coolwarm(diverging)",
+  "schematic": "Blues/sequential-1hue",
+  "shoreline": "RdBu/coolwarm(diverging)",
+  "spatial_field": "jet",
+  "spectrum": "jet",
+  "statistics": "RdBu/coolwarm(diverging)",
+  "time_series": "RdBu/coolwarm(diverging)",
+  "vector_field": "jet",
+  "wave_kinematics": "jet"
+ },
+ "line_plot_palette_pct": {
+  "undetermined": 61.6,
+  "pure RGB (r,g,b,m,c)": 22.6,
+  "matplotlib tab10": 7.5,
+  "MATLAB default": 5.8,
+  "Excel/Office": 2.6
+ },
+ "n_line_plot_images": 1244
+}
