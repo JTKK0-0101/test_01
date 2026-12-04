@@ -1,0 +1,970 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Figure Studio — 테스트 버전</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable.min.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&display=swap">
+<style>
+:root{
+  --ink:#111318; --ink2:#16181D; --sub:#4B5160; --mut:#6B7280; --mut2:#8A90A0; --mut3:#9AA0AE;
+  --bg:#F3F4F7; --bg2:#F7F8FA; --line:#ECEEF2; --line2:#E3E5EA; --line3:#D5D8DF;
+  --green:#1F9D63; --green-d:#16784A; --green-bg:#E3F4EB;
+  --warn:#C98A00; --warn-d:#7A5A00; --warn-bg:#FFF4D6; --warn-b:#D9B44A;
+  --err:#D9443B; --err-d:#A8302A; --err-bg:#FDECEA;
+  --blue:#3B6FE0; --orange:#E8833A;
+  --t1:#E6EDFB; --t2:#E2F3EF; --t3:#FCEBDD; --t4:#E9F0EC; --t5:#ECEAF7; --t6:#F0F1F4; --t7:#FCEFE3; --t8:#E2F3EF;
+  --sans:"Pretendard Variable",Pretendard,-apple-system,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",system-ui,sans-serif;
+  --mono:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{font-family:var(--sans);color:var(--ink);background:#EDEBE6;font-size:14px;-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;padding:0}
+input,select{font:inherit;color:inherit}
+.mono{font-family:var(--mono)}
+.app{display:grid;grid-template-columns:260px 1fr;height:100vh;background:#fff;overflow:hidden}
+/* sidebar */
+.side{border-right:1px solid var(--line);display:flex;flex-direction:column;padding:22px 18px 18px;overflow:auto}
+.brand{display:flex;align-items:center;gap:12px;padding:4px 10px 26px;font-weight:700;font-size:18px;cursor:pointer}
+.nav a{display:block;padding:11px 12px;border-radius:10px;color:var(--sub);text-decoration:none;font-size:14.5px;margin-bottom:2px;cursor:pointer}
+.nav a:hover{background:var(--bg2)}
+.nav a.on{background:var(--bg);color:var(--ink);font-weight:600}
+.sep{height:1px;background:var(--line);margin:14px 0}
+.cap{font-size:12px;color:var(--mut2);padding:6px 12px}
+.rp{display:flex;align-items:center;gap:12px;padding:9px 12px;border-radius:10px;cursor:pointer;font-size:14px}
+.rp:hover{background:var(--bg2)}
+.tb{display:inline-flex;align-items:center;justify-content:center;min-width:26px;height:22px;border-radius:6px;font-size:11px;font-weight:700;font-family:var(--mono);padding:0 5px}
+.tb.T1{background:var(--t1);color:#2856B8}.tb.T2{background:var(--t2);color:#1D7F6A}.tb.T3{background:var(--t3);color:#C0612A}.tb.T4{background:var(--t4);color:#3E7A4F}
+.tb.T5{background:var(--t5);color:#5B4FB0}.tb.T6{background:var(--t6);color:#4B5160}.tb.T7{background:var(--t7);color:#B8622A}.tb.T8{background:var(--t8);color:#1D7F6A}
+.tb.dark{background:var(--ink);color:#fff}
+.user{margin-top:auto;border-top:1px solid var(--line);padding:16px 10px 0;display:flex;gap:12px;align-items:center;cursor:pointer;position:relative}
+.av{width:34px;height:34px;border-radius:50%;background:#E0E4EE;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px;color:#4B5160;flex:none}
+.user b{display:block;font-size:14px}.user small{color:var(--mut2);font-size:11.5px}
+.back{font-size:13px;color:var(--mut);padding:0 8px 14px;cursor:pointer}
+.projcard{display:flex;gap:12px;align-items:center;background:var(--bg2);border-radius:12px;padding:12px;margin-bottom:22px}
+.projcard .tb{width:34px;height:34px;border-radius:9px;font-size:12px}
+.projcard b{font-size:14px;display:block}.projcard small{font-size:12px;color:var(--mut)}
+.step{display:flex;gap:14px;align-items:center;padding:10px 12px;border-radius:12px;cursor:pointer;margin-bottom:4px}
+.step:hover{background:var(--bg2)}
+.step.on{background:var(--bg)}
+.step .n{width:24px;height:24px;border-radius:50%;background:var(--bg);color:var(--mut);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:600;flex:none}
+.step.on .n{background:var(--ink);color:#fff}
+.step.done .n{background:var(--green);color:#fff}
+.step b{font-weight:500;font-size:14.5px;color:var(--mut);display:block}
+.step.on b,.step.done b{color:var(--ink);font-weight:600}
+.step small{font-size:11.5px;color:var(--mut2)}
+/* main */
+.main{display:flex;flex-direction:column;min-width:0;overflow:hidden}
+.top{height:76px;flex:none;border-bottom:1px solid var(--line);display:flex;align-items:center;padding:0 32px;gap:14px}
+.crumb{font-size:11.5px;color:var(--mut2)}.ttl{font-size:17px;font-weight:700;margin-top:2px}
+.search{display:flex;align-items:center;gap:10px;border:1px solid var(--line2);border-radius:12px;height:42px;padding:0 12px 0 14px;width:340px;color:var(--mut3);cursor:text;font-size:13.5px}
+.search .k{margin-left:auto;border:1px solid var(--line2);border-radius:6px;font-size:10.5px;padding:1px 6px;font-family:var(--mono)}
+.spacer{flex:1}
+.muted{color:var(--mut);font-size:13px}
+.btn{height:40px;padding:0 18px;border-radius:12px;border:1px solid var(--line2);background:#fff;font-weight:600;font-size:14px;white-space:nowrap}
+.btn:hover{background:var(--bg2)}
+.btn.pri{background:var(--ink);color:#fff;border-color:var(--ink)}
+.btn.pri:hover{background:#2A2D35}
+.btn.sm{height:32px;padding:0 12px;border-radius:9px;font-size:13px}
+.btn.danger{color:var(--err)}
+.content{flex:1;overflow:auto;padding:32px}
+.content.split{display:grid;padding:0;overflow:hidden}
+.pane{overflow:auto;padding:24px 22px}
+.h1{font-size:30px;font-weight:700;letter-spacing:-.02em;margin:0}
+.h2{font-size:17px;font-weight:700;margin:0}
+.lead{color:var(--mut);margin:8px 0 0;font-size:14px}
+.card{border:1px solid var(--line2);border-radius:16px;background:#fff}
+.soft{background:var(--bg);border-radius:20px;padding:24px}
+.row{display:flex;align-items:center;gap:10px}
+.chip{display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 13px;border-radius:999px;background:var(--bg);font-size:13.5px;font-weight:500;white-space:nowrap;user-select:none}
+.chip.on{background:var(--ink);color:#fff}
+.chip.mono{font-family:var(--mono);font-size:13px}
+.chip.dash{background:#fff;border:1px dashed var(--line3)}
+.tag{display:inline-block;font-family:var(--mono);font-size:11.5px;padding:2px 6px;border-radius:5px;background:var(--bg);color:var(--sub);margin-right:4px}
+.pill{white-space:nowrap;display:inline-flex;align-items:center;gap:4px;font-size:11.5px;font-weight:600;padding:2px 8px;border-radius:999px}
+.pill.ok{background:var(--green-bg);color:var(--green-d)}
+.pill.warn{background:var(--warn-bg);color:var(--warn-d)}
+.pill.err{background:var(--err-bg);color:var(--err-d)}
+.pill.be{border:1px dashed var(--warn-b);color:var(--warn-d);background:#FFFBEF;font-weight:500;font-size:10.5px}
+.seg{display:flex;background:var(--bg);border-radius:12px;padding:4px;gap:2px}
+.seg button{flex:1;height:34px;border-radius:9px;font-size:13.5px;color:var(--sub);font-weight:500}
+.seg button.on{background:var(--ink);color:#fff;font-weight:600}
+.seg.light button.on{background:#fff;color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.08)}
+.tog{width:36px;height:22px;border-radius:999px;background:var(--line3);position:relative;flex:none;transition:.15s}
+.tog::after{content:"";position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;background:#fff;transition:.15s}
+.tog.on{background:var(--ink)}.tog.on::after{left:17px}
+.field{display:flex;align-items:center;justify-content:space-between;background:var(--bg2);border-radius:12px;padding:10px 12px;margin-bottom:8px;min-height:46px}
+.sel{font-family:var(--mono);font-size:13px;background:#fff;border:1px solid var(--line2);border-radius:8px;padding:4px 10px;cursor:pointer;white-space:nowrap}
+.lab{font-size:12px;color:var(--mut2);margin:18px 0 8px}
+.lab2{font-size:13.5px;font-weight:600;margin:16px 0 8px}
+.inp{width:100%;height:36px;border:1px solid var(--line2);border-radius:10px;padding:0 12px;background:#fff}
+.inp.mono{font-family:var(--mono);font-size:13px}
+.alert{border-radius:12px;padding:12px 16px;font-size:13.5px;display:flex;gap:10px;align-items:center}
+.alert.warn{background:var(--warn-bg);color:var(--warn-d)}
+.alert.err{background:var(--err-bg);color:var(--err-d)}
+.alert.ok{background:var(--green-bg);color:var(--green-d)}
+.alert b{font-weight:700}
+.alert a{margin-left:auto;font-weight:700;text-decoration:underline;cursor:pointer;white-space:nowrap}
+.ic{width:20px;height:20px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;color:#fff;font-size:12px;font-weight:800;flex:none}
+.ic.warn{background:#E0A11B}.ic.err{background:var(--err)}.ic.ok{background:var(--green)}
+table{border-collapse:collapse;width:100%}
+.grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:18px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+/* template cards */
+.tcard{border:1px solid var(--line);border-radius:16px;overflow:hidden;background:#fff;transition:.12s}
+.tcard:hover,.tcard.sel{border-color:var(--ink);box-shadow:0 0 0 1px var(--ink)}
+.tcard .art{height:100px;position:relative;display:flex;align-items:center;justify-content:center}
+.tcard .art .id{position:absolute;left:12px;top:12px;background:#fff;border-radius:6px;font-size:11px;font-weight:700;padding:2px 7px}
+.tcard .art .pct{position:absolute;right:12px;top:12px;background:var(--ink);color:#fff;border-radius:999px;font-size:11px;font-weight:600;padding:2px 8px}
+.tcard .body{padding:14px 16px 16px}
+.tcard h3{margin:0 0 10px;font-size:15.5px}
+.tcard .acts{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:14px}
+/* figure preview */
+.stage{background:var(--bg);display:flex;flex-direction:column;overflow:auto;padding:20px 24px}
+.paper{background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.06);margin:auto;transition:.2s}
+.paper svg{display:block;width:100%;height:auto}
+/* overlays */
+.ov{position:fixed;inset:0;background:rgba(80,86,100,.45);display:flex;align-items:center;justify-content:center;z-index:50}
+.modal{background:#fff;border-radius:26px;padding:30px;box-shadow:0 30px 80px rgba(17,19,24,.25);max-height:92vh;overflow:auto}
+.x{font-size:20px;color:var(--mut);float:right;line-height:1}
+.menu{position:absolute;background:#fff;border-radius:16px;box-shadow:0 12px 40px rgba(17,19,24,.18);padding:6px;z-index:60;min-width:240px}
+.menu .it{display:flex;justify-content:space-between;align-items:center;padding:9px 12px;border-radius:9px;font-size:14px;cursor:pointer}
+.menu .it:hover,.menu .it.on{background:var(--bg)}
+.menu .it small{color:var(--mut2);font-size:11.5px;font-family:var(--mono)}
+.menu hr{border:0;border-top:1px solid var(--line);margin:6px}
+.toasts{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);display:flex;flex-direction:column;gap:8px;z-index:80;align-items:center}
+.toast{background:var(--ink);color:#fff;border-radius:14px;padding:12px 18px;display:flex;align-items:center;gap:12px;font-size:14px;box-shadow:0 10px 30px rgba(0,0,0,.2);animation:up .2s}
+.toast a{color:#C9CDD6;text-decoration:underline;cursor:pointer}
+@keyframes up{from{transform:translateY(10px);opacity:0}}
+.spin{width:16px;height:16px;border:2px solid #3B6FE0;border-right-color:transparent;border-radius:50%;animation:sp 0.8s linear infinite;flex:none}
+@keyframes sp{to{transform:rotate(360deg)}}
+.skel{background:linear-gradient(90deg,#F0F1F4,#F7F8FA,#F0F1F4);background-size:200% 100%;animation:sh 1.2s infinite;border-radius:10px}
+@keyframes sh{to{background-position:-200% 0}}
+.tip{position:relative;border-bottom:1px dotted var(--mut2);cursor:help}
+.tip:hover::after{content:attr(data-tip);position:absolute;left:0;top:130%;background:var(--ink);color:#fff;padding:10px 12px;border-radius:10px;font-size:12.5px;width:260px;white-space:normal;z-index:20;font-family:var(--sans);font-weight:400;line-height:1.5}
+.devnav{position:fixed;right:14px;bottom:14px;z-index:90}
+.devnav>button{background:#fff;border:1px solid var(--line2);border-radius:999px;padding:8px 14px;font-size:12.5px;box-shadow:0 4px 14px rgba(0,0,0,.1);font-weight:600}
+.devnav .menu{bottom:44px;right:0;max-height:70vh;overflow:auto}
+.dt{width:100%;font-size:13.5px}
+.dt th{font-weight:500;color:var(--mut2);font-size:12.5px;text-align:left;padding:10px 14px}
+.dt td{padding:12px 14px}
+.dt tbody tr:nth-child(odd) td{background:var(--bg2)}
+.dt tbody tr td:first-child{border-radius:10px 0 0 10px}.dt tbody tr td:last-child{border-radius:0 10px 10px 0}
+.kv{display:flex;justify-content:space-between;padding:11px 0;border-bottom:1px solid var(--line);font-size:13.5px}
+.kv:last-child{border-bottom:0}
+.kv b{font-weight:600}
+.drop{border:2px dashed var(--line3);border-radius:18px;background:var(--bg2);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;min-height:420px;transition:.15s}
+.drop.hover{border-color:var(--blue);background:#EEF3FD}
+.swatch{width:20px;height:20px;border-radius:5px;display:inline-block}
+.cmbar{width:56px;height:8px;border-radius:3px;display:inline-block}
+.prog{display:flex;gap:4px}.prog i{width:28px;height:4px;border-radius:2px;background:var(--line2)}
+.prog i.d{background:var(--green)}.prog i.c{background:var(--ink)}
+.hide{display:none!important}
+</style>
+</head>
+<body>
+<div id="root"></div>
+<div class="toasts" id="toasts"></div>
+
+<script>
+/* ============================================================
+   Figure Studio — 테스트(프로토타입) 버전
+   Claude Design "Figure Studio 1b Screens"를 단일 HTML로 구현.
+   백엔드 없음: 데이터·결과는 화면 시연용 예시값이며, 그림은
+   현재 옵션 상태로 SVG를 다시 그려 실시간 미리보기를 흉내 낸다.
+   ============================================================ */
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+function rng(seed){let s=seed>>>0;return()=>{s=(s*1664525+1013904223)>>>0;return s/4294967296}}
+function gauss(r){let u=0,v=0;while(!u)u=r();while(!v)v=r();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v)}
+
+/* ---------------- 상태 ---------------- */
+const PRESETS={
+ Elsevier:{j:"Coastal Engineering",w:[90,140,190],maxH:240,ok:true,font:"Arial, Helvetica",min:7,lw:.25,label:"(a) 소문자",dpi:[1000,300,500],fmt:"PDF, EPS, TIFF",rec:"PDF (벡터)",cs:"RGB",full:"Coastal Engineering · Ocean Engineering · Estuarine, Coastal and Shelf Science",date:"2026-11-12"},
+ AGU:{j:"JGR: Oceans",w:[95,null,190],maxH:230,ok:true,font:"Arial, Helvetica",min:8,lw:.25,label:"(a) 소문자",dpi:[600,300,600],fmt:"PDF, EPS, TIFF, PNG",rec:"PDF",cs:"RGB",full:"JGR: Oceans · GRL",date:"2026-11-10"},
+ AMS:{j:"J. Phys. Oceanogr.",w:[80,null,165],maxH:220,ok:true,font:"Helvetica",min:8,lw:.3,label:"(a) 소문자",dpi:[600,300,600],fmt:"PDF, EPS, TIFF",rec:"PDF",cs:"RGB",full:"J. Phys. Oceanogr. · J. Atmos. Oceanic Technol.",date:"2026-11-08"},
+ Copernicus:{j:"NHESS · OS",w:[83,null,170],maxH:230,ok:true,font:"Arial",min:7,lw:.25,label:"(a) 소문자",dpi:[600,300,600],fmt:"PDF, PNG, EPS",rec:"PDF",cs:"RGB",full:"NHESS · Ocean Science · ESurf",date:"2026-11-12"},
+ Springer:{j:"Ocean Dynamics",w:[84,129,174],maxH:234,ok:true,font:"Arial, Helvetica",min:8,lw:.3,label:"a 굵게",dpi:[1200,300,600],fmt:"PDF, EPS, TIFF",rec:"EPS",cs:"RGB",full:"Ocean Dynamics · Natural Hazards",date:"2026-11-05"},
+ KSCOE:{j:"한국해안·해양공학회논문집",w:[80,null,170],maxH:240,ok:false,font:"맑은 고딕",min:8,lw:.3,label:"(a)",dpi:[600,300,600],fmt:"TIFF, JPG",rec:"TIFF",cs:"RGB",full:"한국해안·해양공학회논문집",date:"—"},
+ MDPI:{j:"JMSE",w:[85,null,170],maxH:230,ok:false,font:"Palatino / Arial",min:8,lw:.25,label:"(a)",dpi:[1000,300,600],fmt:"PNG, TIFF, PDF",rec:"TIFF",cs:"RGB",full:"J. Mar. Sci. Eng. · Water",date:"—"},
+};
+const TPL=[
+ {id:"T1",name:"시계열",pct:32,cat:"시간 변화",cols:["time","value","series"]},
+ {id:"T2",name:"1:1 산점도",pct:24,cat:"모델 검증",cols:["obs","model"]},
+ {id:"T3",name:"재현기간 곡선",pct:12,cat:"극치 통계",cols:["annual_max"]},
+ {id:"T4",name:"공간 분포도",pct:10,cat:"공간",cols:["lon","lat","value"]},
+ {id:"T5",name:"테일러 다이어그램",pct:8,cat:"모델 검증",cols:["obs","model×n"]},
+ {id:"T6",name:"박스·바이올린",pct:6,cat:"분포",cols:["group","value"]},
+ {id:"T7",name:"히스토그램·PDF",pct:5,cat:"분포",cols:["value"]},
+ {id:"T8",name:"경험식 비교",pct:3,cat:"모델 검증",cols:["x","y","수식"]},
+];
+const tplOf=id=>TPL.find(t=>t.id===id);
+
+const S={
+ route:"start", step:1, proj:"p1",
+ projects:{
+  p1:{tpl:"T1",short:"힌남노 조위·파고",name:"부산 조위·파고 시계열",folder:"2026 태풍 힌남노",file:"busan_2022.csv",preset:"Elsevier",width:2,h:120},
+  p2:{tpl:"T2",short:"SWAN 검증 산점도",name:"Hs 모델 검증 산점도",folder:"학위논문 3장",file:"swan_vs_obs.csv",preset:"Elsevier",width:1,h:70},
+  p3:{tpl:"T3",short:"부산 극치 해일고",name:"부산 극치 해일고 재현기간",folder:"2026 태풍 힌남노",file:"khoa_annual_max.csv",preset:"Elsevier",width:0,h:68},
+  p8:{tpl:"T8",short:"SMB 파고 추정 비교",name:"SMB 경험식 vs 부이 관측",folder:"학위논문 3장",file:"busan_2022.csv",preset:"Elsevier",width:1,h:90},
+ },
+ uploaded:false, mapSeries:false, unitFix:false, tz:"UTC", gap:0, wide:false,
+ t1:{band:true,dir:true,storm:["09-05 18:00","09-06 12:00"],labels:["수위 η (m)","유의파고 Hs (m)","풍속 U10 (m/s)"],tab:0},
+ t2:{metrics:new Set(["N","Bias","RMSE","R"]),err:2,fit:true,dens:2,same:true,cmap:"viridis"},
+ t3:{dist:"GEV",gumbel:true,ci:1,rp:new Set([10,50,100,200]),pp:"Weibull",station:"부산"},
+ g:{rows:3,cols:1,share:1,labels:true,lpos:0,lfmt:0,hmode:0},
+ exp:{fmt:new Set(["PDF","TIFF"]),dpi:1,color:0,presets:new Set(["Elsevier","AGU","Copernicus"])},
+ res:{by:0},
+ tplFilter:"전체", dsSel:0, presetSel:"Elsevier", setTab:1,
+ settings:{palette:0,cmap:0,lfmt:0,bold:true,font:"Arial",size:8,kr:true},
+ overlay:null, cmd:"폭풍", formula:"SMB",
+};
+const P=()=>S.projects[S.proj];
+
+/* ---------------- 공통 조각 ---------------- */
+const LOGO=(s=30)=>`<svg width="${s}" height="${s}" viewBox="43.75 12 79 79"><defs><linearGradient id="fl2d" x1="1" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1468E2"/><stop offset="1" stop-color="#0451C8"/></linearGradient><linearGradient id="fl2f" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#74A9EF"/><stop offset="1" stop-color="#9DC6F6"/></linearGradient><linearGradient id="fl2b" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#7DAFF2"/><stop offset="1" stop-color="#8EBEF5"/></linearGradient></defs><path d="M55 67L92.3 50.4L101.5 54V67.6Q101.5 68.4 100.7 68.8L55 89.3Z" fill="url(#fl2b)"/><path d="M62 63.2L92.3 50.4L101.5 54V68.5L89.5 73.6Z" fill="#AACEF7"/><path d="M55 57L82 45.6L92.3 50.4L62.5 63.3Q58 64.5 55.8 61.8Q55 60.8 55 59.5Z" fill="url(#fl2f)"/><path d="M55 38Q55 33.8 59 32.3L109.6 13.6Q111.5 13 111.5 15V31.6Q111.5 33 110.3 33.5L55 57Z" fill="url(#fl2d)"/></svg>`;
+const SEARCH_IC=`<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#4B5160" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>`;
+const CHECK=`<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2"><path d="M5 12l5 5 9-10"/></svg>`;
+const CMAPS={cividis:"linear-gradient(90deg,#00224E,#575C6D,#A59C74,#FDE737)",viridis:"linear-gradient(90deg,#440154,#3B528B,#21918C,#5EC962,#FDE725)",plasma:"linear-gradient(90deg,#0D0887,#9C179E,#ED7953,#F0F921)",RdBu:"linear-gradient(90deg,#2166AC,#92C5DE,#F7F7F7,#F4A582,#B2182B)",jet:"linear-gradient(90deg,#00008F,#0000FF,#00FFFF,#FFFF00,#FF0000,#800000)"};
+
+/* 템플릿 썸네일(작은 SVG) */
+function thumb(id,w=120,h=60){
+ const st='fill="none" stroke="#111318" stroke-width="1.6"';
+ const m={
+  T1:`<path d="M5 35 C15 10,25 55,35 30 S55 5,65 30 85 45,115 32" ${st}/><path d="M5 38 C15 15,25 55,35 33 S55 10,65 33 85 48,115 36" fill="none" stroke="#3B6FE0" stroke-width="1.3" stroke-dasharray="3 2"/>`,
+  T2:`<path d="M10 52 L110 10" stroke="#9AA0AE" stroke-width=".8"/>${[...Array(9)].map((_,i)=>`<circle cx="${18+i*11}" cy="${49-i*4.5+(i%2?2:-1)}" r="2.2" fill="#111318"/>`).join("")}`,
+  T3:`<path d="M10 50 Q60 32 112 14" ${st}/><path d="M10 48 Q60 26 112 6 L112 20 Q60 38 10 52Z" fill="#F4C9A6" opacity=".5"/>${[15,30,48,66,84,100].map((x,i)=>`<circle cx="${x}" cy="${49-i*6.4}" r="2.4" fill="#fff" stroke="#111318" stroke-width="1"/>`).join("")}`,
+  T4:`<path d="M20 5 Q28 25 22 35 Q30 48 38 55" fill="none" stroke="#111318" stroke-width="1.1"/>${[[55,20,"#1D9A8A"],[70,12,"#1D9A8A"],[80,26,"#1D9A8A"],[62,32,"#1D9A8A"],[90,18,"#1D9A8A"],[74,40,"#1D9A8A"],[96,36,"#E8833A"],[58,46,"#E8833A"]].map(([x,y,c])=>`<circle cx="${x}" cy="${y}" r="3.4" fill="${c}"/>`).join("")}`,
+  T5:`<path d="M15 5 V55 H112" fill="none" stroke="#111318" stroke-width="1"/><path d="M15 55 A60 50 0 0 1 75 5" fill="none" stroke="#111318" stroke-width="1"/><path d="M15 55 A50 42 0 0 1 60 15" fill="none" stroke="#9AA0AE" stroke-width=".7"/><circle cx="48" cy="25" r="3" fill="#3B6FE0"/><circle cx="56" cy="35" r="3" fill="#3B6FE0"/><circle cx="62" cy="44" r="3" fill="#3B6FE0"/><circle cx="66" cy="55" r="3" fill="#111318"/>`,
+  T6:[30,60,90].map((x,i)=>`<path d="M${x} 5 V55 M${x-10} ${18+i*4} h20 v${20-i*2} h-20z M${x-10} ${28+i*3} h20" fill="none" stroke="#111318" stroke-width="1.4"/>`).join(""),
+  T7:[...Array(11)].map((_,i)=>{const v=Math.exp(-((i-4.5)**2)/7)*44+3;return`<rect x="${10+i*9.3}" y="${56-v}" width="7.6" height="${v}" fill="#111318"/>`}).join("")+`<path d="M8 55 Q50 -8 112 54" fill="none" stroke="#E8833A" stroke-width="1.6"/>`,
+  T8:`<text x="12" y="16" font-size="11" font-style="italic" font-family="serif" fill="#111318">f(x)</text><path d="M8 52 Q60 35 112 12" ${st}/>${[18,38,58,78,98].map((x,i)=>`<circle cx="${x}" cy="${49-i*8+(i%2?-2:2)}" r="2.3" fill="#1D9A8A"/>`).join("")}`,
+ };
+ return `<svg width="${w}" height="${h}" viewBox="0 0 120 60">${m[id]}</svg>`;
+}
+const tbg=id=>`var(--t${id.slice(1)})`;
+
+/* ---------------- 그림 (SVG) ---------------- */
+// 공통 축 도우미
+function axisBox(x,y,w,h){return `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="none" stroke="#111" stroke-width=".8"/>`}
+function fig_T1(o){
+ const W=680,H=470,L=82,R=640,top=[30,165,300],ph=113,r=rng(3);
+ const N=200,xs=i=>L+(R-L)*i/(N-1);
+ const s0=110,s1=135; // storm index range
+ const sx0=xs(s0),sx1=xs(s1);
+ let out=`<svg viewBox="0 0 ${W} ${H}" font-family="Arial,Helvetica,sans-serif" font-size="9">`;
+ const surge=i=>Math.exp(-((i-124)**2)/(2*14**2));
+ const series=[
+  {f:i=>Math.sin(i/200*2*Math.PI*14)*0.7+surge(i)*0.8, lo:-1.5,hi:1.5,ticks:[-1.5,0,1.5]},
+  {f:i=>0.4+6.6*Math.exp(-((i-124)**2)/(2*28**2))+(i<124?0.4*i/124:0), lo:0,hi:8,ticks:[0,4,8]},
+  {f:i=>2+33*Math.exp(-((i-118)**2)/(2*30**2)), lo:0,hi:40,ticks:[0,40]},
+ ];
+ series.forEach((s,k)=>{
+  const y0=top[k],Y=v=>y0+ph-(v-s.lo)/(s.hi-s.lo)*ph;
+  out+=`<rect x="${sx0}" y="${y0}" width="${sx1-sx0}" height="${ph}" fill="#F6E7D8"/>`;
+  if(k===1&&o.band){let up="",dn="";for(let i=0;i<N;i++){const v=s.f(i),e=0.25+0.6*surge(i);up+=`${i?"L":"M"}${xs(i)} ${Y(v+e)}`;dn=`L${xs(i)} ${Y(Math.max(0,v-e))}`+dn}out+=`<path d="${up}${dn}Z" fill="#3B6FE0" opacity=".16"/>`}
+  let p1="",p2="";for(let i=0;i<N;i++){const v=s.f(i);p1+=`${i?"L":"M"}${xs(i).toFixed(1)} ${Y(v).toFixed(1)}`;p2+=`${i?"L":"M"}${xs(i).toFixed(1)} ${Y(v*0.93-(k===0?0.05:0)).toFixed(1)}`}
+  out+=`<path d="${p1}" fill="none" stroke="#3B6FE0" stroke-width="1.3"/>`;
+  if(k<2)out+=`<path d="${p2}" fill="none" stroke="#E8833A" stroke-width="1.2" stroke-dasharray="4 2.5"/>`;
+  for(let i=4;i<N;i+=(k===0?7:10)){const v=s.f(i)*(1+gauss(r)*0.04)+(k===0?0.05:0);out+=`<circle cx="${xs(i)}" cy="${Y(Math.max(s.lo,Math.min(s.hi,v)))}" r="${k===2?1.4:1.8}" fill="${k===2?"#888":"#111"}"/>`}
+  out+=axisBox(L,y0,R-L,ph);
+  s.ticks.forEach(t=>out+=`<text x="${L-6}" y="${Y(t)+3}" text-anchor="end">${t}</text><line x1="${L-3}" x2="${L}" y1="${Y(t)}" y2="${Y(t)}" stroke="#111" stroke-width=".7"/>`);
+  if(S.g.labels){const lb=["a","b","c"][k];const f=["(a)","(A)","a"][S.g.lfmt].replace(/a|A/,m=>m==="A"?lb.toUpperCase():lb);out+=`<text x="${L+7}" y="${y0+14}" font-weight="700">${f}</text>`}
+  out+=`<text transform="translate(${L-38},${y0+ph/2}) rotate(-90)" text-anchor="middle" font-size="9.5">${esc(o.labels[k])}</text>`;
+  if(k===2&&o.dir){out+=`<text x="${R+6}" y="${y0+6}" font-size="8">360°</text><text x="${R+6}" y="${y0+ph}" font-size="8">0°</text>`}
+ });
+ ["09-03","09-04","09-05","09-06","09-07"].forEach((d,i)=>{const x=L+(R-L)*i/4;out+=`<text x="${x}" y="${top[2]+ph+16}" text-anchor="middle">${d}</text>`;top.forEach(t=>out+=`<line x1="${x}" x2="${x}" y1="${t+ph}" y2="${t+ph+3}" stroke="#111" stroke-width=".7"/>`)});
+ out+=`<text x="${(L+R)/2}" y="${H-8}" text-anchor="middle" font-size="10">2022 (${S.tz==="UTC"?"KST":"KST"})</text></svg>`;
+ return out;
+}
+function viridis(t){const c=[[68,1,84],[59,82,139],[33,145,140],[94,201,98],[253,231,37]];t=Math.max(0,Math.min(.999,t))*4;const i=Math.floor(t),f=t-i;const a=c[i],b=c[i+1];return`rgb(${a.map((v,k)=>Math.round(v+(b[k]-v)*f)).join(",")})`}
+function fig_T2(o){
+ const W=760,H=400,r=rng(7);let out=`<svg viewBox="0 0 ${W} ${H}" font-family="Arial,Helvetica,sans-serif" font-size="9">`;
+ const panels=[{n:"SWAN",b:0.04,rmse:.21,R:.94,fit:[.96,.05]},{n:"ADCIRC",b:-0.07,rmse:.26,R:.91,fit:[.93,.02]}];
+ const errv=[0,.1,.2,.25][o.err];
+ panels.forEach((p,k)=>{
+  const x0=k?437:87,y0=50,s=285,X=v=>x0+v/8*s,Y=v=>y0+s-v/8*s;
+  out+=`<clipPath id="c${k}"><rect x="${x0}" y="${y0}" width="${s}" height="${s}"/></clipPath><g clip-path="url(#c${k})">`;
+  for(let i=0;i<260;i++){const ob=Math.abs(0.3+Math.pow(r(),1.6)*7.3),m=Math.max(0,ob*p.fit[0]+p.fit[1]+gauss(r)*p.rmse*0.9);
+   const col=o.dens===0?"#111":viridis(1-ob/7.5);
+   if(o.dens===1){continue}
+   out+=`<circle cx="${X(ob).toFixed(1)}" cy="${Y(m).toFixed(1)}" r="2.1" fill="${col}" opacity="${o.dens===0?.6:.85}"/>`}
+  if(o.dens===1){for(let gx=0;gx<16;gx++)for(let gy=0;gy<16;gy++){const c=(gx+gy)/2;const d=Math.abs(gx-gy)<=1?Math.exp(-c/6):0;if(d>.05)out+=`<rect x="${X(gx/2)}" y="${Y((gy+1)/2)}" width="${s/16}" height="${s/16}" fill="${viridis(d)}"/>`}}
+  out+=`<line x1="${X(0)}" y1="${Y(0)}" x2="${X(8)}" y2="${Y(8)}" stroke="#111" stroke-width=".9"/>`;
+  if(errv){out+=`<line x1="${X(0)}" y1="${Y(0)}" x2="${X(8)}" y2="${Y(8*(1+errv))}" stroke="#111" stroke-width=".6" stroke-dasharray="3 2"/><line x1="${X(0)}" y1="${Y(0)}" x2="${X(8)}" y2="${Y(8*(1-errv))}" stroke="#111" stroke-width=".6" stroke-dasharray="3 2"/>`}
+  if(o.fit)out+=`<line x1="${X(0)}" y1="${Y(p.fit[1])}" x2="${X(8)}" y2="${Y(8*p.fit[0]+p.fit[1])}" stroke="#D9443B" stroke-width="1"/>`;
+  out+=`</g>`+axisBox(x0,y0,s,s);
+  [0,2,4,6,8].forEach(t=>{out+=`<text x="${X(t)}" y="${y0+s+14}" text-anchor="middle">${t}</text>`;if(!k||!o.same)out+=`<text x="${x0-8}" y="${Y(t)+3}" text-anchor="end">${t}</text>`});
+  const lab=S.g.labels?["(a)","(A)","a"][S.g.lfmt].replace(/a|A/,m=>m==="A"?"AB"[k]:"ab"[k])+" ":"";
+  const st={N:"N = 8,641",Bias:`Bias = ${p.b>0?"":"−"}${Math.abs(p.b).toFixed(2)} m`,RMSE:`RMSE = ${p.rmse} m`,R:`R = ${p.R}`,MAE:`MAE = ${(p.rmse*.72).toFixed(2)} m`,"R²":`R² = ${(p.R*p.R).toFixed(2)}`,NSE:`NSE = ${(p.R*p.R-.02).toFixed(2)}`,IOA:`IOA = ${(p.R+.02).toFixed(2)}`,SI:`SI = ${(p.rmse/1.2).toFixed(2)}`,Skill:`Skill = ${(p.R*.92).toFixed(2)}`};
+  out+=`<text x="${x0+9}" y="${y0+17}" font-weight="700">${lab}${p.n}</text>`;
+  [...o.metrics].forEach((m,i)=>out+=`<text x="${x0+9}" y="${y0+33+i*14}">${st[m]}</text>`);
+  if(o.fit)out+=`<text x="${x0+s-8}" y="${y0+s-10}" text-anchor="end" fill="#D9443B" font-size="8.5">y = ${p.fit[0]}x + ${p.fit[1].toFixed(2)}</text>`;
+  out+=`<text x="${x0+s/2}" y="${y0+s+34}" text-anchor="middle" font-size="9.5">관측 Hs (m)</text>`;
+ });
+ out+=`<text transform="translate(40,192) rotate(-90)" text-anchor="middle" font-size="9.5">모델 Hs (m)</text></svg>`;
+ return out;
+}
+function fig_T3(o){
+ const W=740,H=410,L=95,R=685,T=48,B=333;let out=`<svg viewBox="0 0 ${W} ${H}" font-family="Arial,Helvetica,sans-serif" font-size="9">`;
+ const lx=v=>L+(Math.log10(v)/3)*(R-L),Y=v=>B-(v-0.4)/1.6*(B-T);
+ const gev=t=>0.6+0.38*Math.log10(t)+(o.dist==="GEV"?0.045*Math.log10(t)**2:0);
+ const gum=t=>0.6+0.36*Math.log10(t);
+ const ciw=[.6,1,1.45][o.ci];o={...o,gumbel:o.gumbel&&o.dist==="GEV"};
+ let up="",dn="";for(let i=0;i<=60;i++){const t=10**(i/20),v=gev(t),e=(0.02+0.11*Math.log10(t)**1.3)*ciw;up+=`${i?"L":"M"}${lx(t)} ${Y(Math.min(2,v+e))}`;dn=`L${lx(t)} ${Y(v-e*.8)}`+dn}
+ out+=`<clipPath id="c3"><rect x="${L}" y="${T}" width="${R-L}" height="${B-T}"/></clipPath><g clip-path="url(#c3)"><path d="${up}${dn}Z" fill="#3B6FE0" opacity=".14"/>`;
+ [...o.rp].forEach(t=>out+=`<line x1="${lx(t)}" x2="${lx(t)}" y1="${T}" y2="${B}" stroke="#9AA0AE" stroke-width=".6" stroke-dasharray="2 2"/>`);
+ let p="";for(let i=0;i<=60;i++){const t=10**(i/20);p+=`${i?"L":"M"}${lx(t)} ${Y(gev(t))}`}out+=`<path d="${p}" fill="none" stroke="#111" stroke-width="1.4"/>`;
+ if(o.gumbel){let q="";for(let i=0;i<=60;i++){const t=10**(i/20);q+=`${i?"L":"M"}${lx(t)} ${Y(gum(t))}`}out+=`<path d="${q}" fill="none" stroke="#6B7280" stroke-width="1" stroke-dasharray="4 3"/>`}
+ const r=rng(11);for(let i=1;i<=14;i++){const pp=o.pp==="Weibull"?i/15:(i-.44)/14.12;const t=1/(1-pp);out+=`<circle cx="${lx(t)}" cy="${Y(gev(t)+gauss(r)*.03)}" r="3" fill="#fff" stroke="#111" stroke-width=".9"/>`}
+ [...o.rp].forEach(t=>{const v=gev(t);out+=`<circle cx="${lx(t)}" cy="${Y(v)}" r="3" fill="#111"/><text x="${lx(t)+6}" y="${Y(v)-5}" font-size="8.5">${v.toFixed(2)}</text>`});
+ out+=`</g>`+axisBox(L,T,R-L,B-T);
+ [1,2,5,10,20,50,100,200,500,1000].forEach(t=>out+=`<text x="${lx(t)}" y="${B+14}" text-anchor="middle">${t}</text><line x1="${lx(t)}" x2="${lx(t)}" y1="${B}" y2="${B+3}" stroke="#111" stroke-width=".7"/>`);
+ [0.4,0.8,1.2,1.6,2.0].forEach(v=>out+=`<text x="${L-7}" y="${Y(v)+3}" text-anchor="end">${v.toFixed(1)}</text>`);
+ out+=`<rect x="${L+14}" y="${T+12}" width="158" height="${o.gumbel?66:50}" fill="#fff" stroke="#D5D8DF" stroke-width=".7"/>
+ <line x1="${L+24}" x2="${L+46}" y1="${T+28}" y2="${T+28}" stroke="#111" stroke-width="1.4"/><text x="${L+54}" y="${T+31}">${o.dist} (L-moments)</text>
+ ${o.gumbel?`<line x1="${L+24}" x2="${L+46}" y1="${T+45}" y2="${T+45}" stroke="#6B7280" stroke-dasharray="4 3"/><text x="${L+54}" y="${T+48}">Gumbel</text>`:""}
+ <rect x="${L+24}" y="${T+(o.gumbel?57:40)}" width="22" height="8" fill="#3B6FE0" opacity=".18"/><text x="${L+54}" y="${T+(o.gumbel?65:48)}">${["90","95","99"][o.ci]}% CI</text>
+ <text x="${(L+R)/2}" y="${B+38}" text-anchor="middle" font-size="9.5">재현기간 (년)</text>
+ <text transform="translate(${L-42},${(T+B)/2}) rotate(-90)" text-anchor="middle" font-size="9.5">해일고 (m)</text></svg>`;
+ return out;
+}
+function fig_T8(){
+ const W=600,H=380,L=70,R=560,T=30,B=320;const X=v=>L+v/30*(R-L),Y=v=>B-v/8*(B-T);const r=rng(5);
+ let out=`<svg viewBox="0 0 ${W} ${H}" font-family="Arial" font-size="9">`;
+ let p="";for(let u=0;u<=30;u+=.5){const hs=0.283*u*u/9.81*Math.tanh(0.0125*Math.pow(9.81*48000/(u*u+1e-6),0.42));p+=`${u?"L":"M"}${X(u)} ${Y(Math.min(8,hs))}`}
+ for(let i=0;i<70;i++){const u=3+r()*24,hs=0.283*u*u/9.81*Math.tanh(0.0125*Math.pow(9.81*48000/(u*u),0.42))*(1+gauss(r)*.12);out+=`<circle cx="${X(u)}" cy="${Y(hs)}" r="2" fill="#1D9A8A" opacity=".8"/>`}
+ out+=`<path d="${p}" fill="none" stroke="#111" stroke-width="1.4"/>`+axisBox(L,T,R-L,B-T);
+ [0,10,20,30].forEach(t=>out+=`<text x="${X(t)}" y="${B+14}" text-anchor="middle">${t}</text>`);[0,2,4,6,8].forEach(t=>out+=`<text x="${L-7}" y="${Y(t)+3}" text-anchor="end">${t}</text>`);
+ out+=`<text x="${L+10}" y="${T+16}">Hs = 0.283·U²/g·tanh(…)  RMSE = 0.38 m · R = 0.89</text><text x="${(L+R)/2}" y="${B+34}" text-anchor="middle">U10 (m/s)</text><text transform="translate(${L-38},${(T+B)/2}) rotate(-90)" text-anchor="middle">Hs (m)</text></svg>`;
+ return out;
+}
+
+/* ---------------- 셸 ---------------- */
+function homeSide(active){
+ const items=[["home","홈"],["figures","내 그림"],["templates","템플릿"],["datasets","데이터셋"],["presets","저널 프리셋"],["exports","내보내기 기록"],["settings","설정"]];
+ return `<aside class="side"><div class="brand" data-go="home">${LOGO(28)} Figure Studio</div>
+ <nav class="nav">${items.map(([k,t])=>`<a class="${active===k?"on":""}" data-go="${k}">${t}</a>`).join("")}</nav>
+ <div class="sep"></div><div class="cap">최근 프로젝트</div>
+ ${["p1","p3","p2"].map(id=>{const p=S.projects[id];return`<div class="rp" data-open="${id}"><span class="tb ${p.tpl}">${p.tpl}</span>${p.short}</div>`}).join("")}
+ ${userBlock()}</aside>`;
+}
+function userBlock(){return `<div class="user" data-act="usermenu"><div class="av">김</div><div><b>김해안</b><small>해양공학과 · 연구실</small></div></div>`}
+const STEPS=[["데이터"],["미리보기"],["그림 옵션"],["전역 설정"],["결과 표"],["내보내기"]];
+function stepSub(i){
+ const p=P(),t=tplOf(p.tpl);
+ const sub=[S.uploaded||S.proj!=="p1"?p.file:"파일 없음",S.step>2?(p.tpl==="T1"?"열 4개 · 3 시리즈":p.tpl==="T2"?"2 모델 · N 8,641":"4 관측소 · 14–42년"):(S.step===2?"점검 중":""),
+  `${p.tpl} ${t.name.split(" ")[0]==="1:1"?"산점도":t.name.split("·")[0].replace(" 곡선","")}`,`${p.preset} · ${["1단","1.5단","2단","직접"][p.width]}`,"지표 9종","PDF · TIFF"];
+ return sub[i];
+}
+function projSide(){
+ const p=P();
+ return `<aside class="side"><div class="brand" data-go="home">${LOGO(28)} Figure Studio</div>
+ <div class="back" data-go="figures">← 내 그림</div>
+ <div class="projcard"><span class="tb dark">${p.tpl}</span><div><b>${p.short}</b><small>${tplOf(p.tpl).name}</small></div></div>
+ <div class="cap" style="padding-left:8px">작업 단계</div>
+ ${STEPS.map((s,i)=>{const n=i+1,cls=n===S.step?"on":n<S.step?"done":"";return`<div class="step ${cls}" data-step="${n}"><span class="n">${n<S.step?CHECK:n}</span><div><b>${s[0]}</b><small>${stepSub(i)}</small></div></div>`}).join("")}
+ ${userBlock()}</aside>`;
+}
+function projTop(extraBtn){
+ const p=P();
+ const nextLbl=S.step===2?"그림 옵션으로":S.step===6?`${countFiles()}개 파일 저장`:"다음 단계";
+ const prev=S.step===1?`<button class="btn" data-act="${S.uploaded?"addfile":"changetpl"}">${S.uploaded?"파일 추가":"템플릿 변경"}</button>`:`<button class="btn" data-act="prev">이전</button>`;
+ return `<header class="top"><div><div class="crumb">내 그림 › ${p.folder}</div><div class="ttl">${p.name}</div></div><div class="spacer"></div>
+ <div class="search" data-act="cmd">${SEARCH_IC} 옵션 · 열 이름 검색 <span class="k">⌘K</span></div>
+ <span class="muted">자동 저장됨 · 14:02</span>${prev}${extraBtn||""}<button class="btn pri" data-act="next">${nextLbl}</button></header>`;
+}
+function homeTop(ph="그림, 데이터셋, 옵션 검색",right=`<span class="muted">한국어 · KST</span><button class="btn pri" data-act="newfig">+ 새 그림</button>`){
+ return `<header class="top"><div class="search" data-act="cmd">${SEARCH_IC} ${ph} <span class="k">⌘K</span></div><div class="spacer"></div>${right}</header>`;
+}
+
+/* ---------------- 화면: 시작 ---------------- */
+function vStart(){
+ const rows=[["T1","부산 조위·파고 시계열","~/논문/힌남노/busan_timeseries.fsproj","2시간 전","p1"],["T2","Hs 모델 검증","~/논문/학위논문/ch3_validation.fsproj","어제","p2"],["T3","부산 극치 해일고","~/논문/힌남노/busan_extreme.fsproj","3일 전","p3"],["T4","최대 해일고 분포","~/논문/NHESS/max_surge_map.fsproj","1주 전",""],["T5","테일러 다이어그램","~/논문/학위논문/ch3_taylor.fsproj","2주 전",""]];
+ return `<div style="min-height:100vh;background:#E9EBF2;display:flex;align-items:center;justify-content:center;padding:40px">
+ <div style="width:1080px;background:#fff;border-radius:26px;display:grid;grid-template-columns:380px 1fr;overflow:hidden;box-shadow:0 30px 80px rgba(17,19,24,.12);min-height:680px">
+  <div style="background:var(--bg2);padding:40px 36px;display:flex;flex-direction:column">
+   <div class="row" style="gap:18px">${LOGO(64)}<div style="font-size:27px;font-weight:800;line-height:1.02;letter-spacing:-.02em">Figure<br><span style="color:#4B5160">Studio</span></div></div>
+   <p style="color:var(--sub);line-height:1.7;margin:34px 0 26px">해양·해안 논문 그림을<br>저널 규격에 맞춰 만듭니다.</p>
+   <button class="row" data-act="newfig" style="background:var(--ink);color:#fff;border-radius:14px;padding:14px 16px;text-align:left"><span style="width:30px;height:30px;border-radius:8px;background:#2A2D35;display:flex;align-items:center;justify-content:center">+</span><span style="flex:1"><b style="display:block;font-size:14.5px">새 그림</b><small style="color:#9AA0AE">템플릿 8종에서 시작</small></span><small class="mono" style="color:#9AA0AE">⌘N</small></button>
+   <button class="row card" data-act="openfile" style="padding:14px 16px;text-align:left;margin-top:10px"><span style="width:30px;height:30px;border-radius:8px;background:var(--bg);display:flex;align-items:center;justify-content:center">🗀</span><span style="flex:1"><b style="display:block;font-size:14.5px">프로젝트 파일 열기</b><small style="color:var(--mut2)">.fsproj</small></span><small class="mono" style="color:var(--mut2)">⌘O</small></button>
+   <button class="row card" data-act="sample" style="padding:14px 16px;text-align:left;margin-top:10px"><span style="width:30px;height:30px;border-radius:8px;background:var(--bg);display:flex;align-items:center;justify-content:center">〰</span><span style="flex:1"><b style="display:block;font-size:14.5px">샘플로 둘러보기</b><small style="color:var(--mut2)">태풍 힌남노 예제 데이터</small></span></button>
+   <div class="row" style="margin-top:auto;font-size:12px;color:var(--mut2)"><span>v1.0.0 · 최신 버전</span><span class="spacer"></span><label class="row" style="gap:6px;cursor:pointer"><input type="checkbox" checked> 시작할 때 이 화면 표시</label></div>
+  </div>
+  <div style="padding:44px 40px">
+   <div class="muted" style="font-size:12.5px">김해안 님, 다시 오셨네요</div><div style="font-size:24px;font-weight:700;margin-top:4px">이어서 작업하기</div>
+   <div class="row" style="border:1.5px solid var(--ink);border-radius:18px;padding:16px;margin-top:22px;gap:18px">
+    <div style="width:150px;height:96px;border-radius:12px;background:var(--t1);display:flex;align-items:center;justify-content:center">${thumb("T1",120,60)}</div>
+    <div style="flex:1"><div class="muted" style="font-size:12px">2026 태풍 힌남노 · 2시간 전</div><div style="font-size:17px;font-weight:700;margin:6px 0 12px">부산 조위·파고 시계열</div><div class="row"><div class="prog"><i class="d"></i><i class="d"></i><i class="c"></i><i></i><i></i><i></i></div><small class="muted" style="font-size:12px">③ 그림 옵션</small></div></div>
+    <button class="btn pri" data-open="p1" data-st="3">열기</button></div>
+   <div class="row" style="margin:30px 0 10px"><b>최근 프로젝트</b><span class="spacer"></span><a style="font-size:13px;color:var(--sub);text-decoration:underline;cursor:pointer" data-go="figures">모두 보기</a></div>
+   ${rows.map(r=>`<div class="row rp" ${r[4]?`data-open="${r[4]}"`:`data-act="todo"`} style="border-top:1px solid var(--line);border-radius:0;padding:12px 8px;gap:14px"><span class="tb ${r[0]}" style="width:32px;height:32px;border-radius:9px">${r[0]}</span><div style="flex:1"><b style="font-weight:600">${r[1]}</b><div class="mono" style="font-size:11.5px;color:var(--mut2)">${r[2]}</div></div><small class="muted" style="font-size:12px">${r[3]}</small></div>`).join("")}
+  </div></div></div>`;
+}
+/* ---------------- 화면: 홈 ---------------- */
+function vHome(){
+ const quick=TPL.slice(0,4);
+ const recent=[["T1","힌남노 조위·파고","Elsevier · 2단","p1"],["T3","부산 극치 해일고","Elsevier · 1단","p3"],["T2","SWAN 검증 산점도","Elsevier · 1.5단","p2"],["T8","SMB 파고 추정","Elsevier · 1.5단","p8"]];
+ return `<div class="app">${homeSide("home")}<div class="main">${homeTop()}
+ <div class="content" style="display:grid;grid-template-columns:1fr 340px;gap:28px;align-content:start">
+  <div>
+   <div class="muted">12월 4일 목요일</div><h1 class="h1" style="margin-top:4px">안녕하세요, 김해안 님</h1>
+   <div style="background:var(--ink);color:#fff;border-radius:22px;padding:26px 28px;margin-top:22px;display:flex;gap:26px;align-items:center">
+    <div style="width:170px;height:110px;border-radius:14px;background:#1E2028;display:flex;align-items:center;justify-content:center"><div style="filter:invert(1)">${thumb("T1",140,70)}</div></div>
+    <div style="flex:1"><div style="color:#9AA0AE;font-size:12.5px">이어서 하기 · 2시간 전</div><div style="font-size:21px;font-weight:700;margin:6px 0 12px">부산 조위·파고 시계열</div>
+     <div class="row" style="gap:6px;margin-bottom:14px"><span class="chip" style="background:#2A2D35;height:26px;font-size:12px">T1 시계열</span><span class="chip" style="background:#2A2D35;height:26px;font-size:12px">Elsevier · 2단</span><span class="chip" style="background:#2A2D35;height:26px;font-size:12px">③ 그림 옵션</span></div>
+     <div class="prog"><i class="d"></i><i class="d"></i><i style="background:#fff"></i><i style="background:#3A3D46"></i><i style="background:#3A3D46"></i><i style="background:#3A3D46"></i></div></div>
+    <button class="btn" style="background:#fff;color:var(--ink);border:0" data-open="p1" data-st="3">계속하기</button></div>
+   <div class="row" style="margin:30px 0 12px"><b style="font-size:16px">빠른 시작</b><span class="spacer"></span><a class="muted" style="cursor:pointer;text-decoration:underline" data-go="templates">템플릿 8종 모두 보기</a></div>
+   <div class="grid4">${quick.map(t=>`<div class="tcard" data-newtpl="${t.id}" style="cursor:pointer;background:${tbg(t.id)};border:0;padding:16px"><span class="tb ${t.id}" style="background:#fff">${t.id}</span><div style="margin:8px 0">${thumb(t.id,140,60)}</div><b>${t.name}</b><div class="muted" style="font-size:12px;margin-top:3px">조사 ${t.pct}%</div></div>`).join("")}</div>
+   <div class="row" style="margin:30px 0 12px"><b style="font-size:16px">최근 그림</b><span class="spacer"></span><a class="muted" style="cursor:pointer;text-decoration:underline" data-go="figures">내 그림</a></div>
+   <div class="grid4">${recent.map(r=>`<div class="card" style="overflow:hidden;cursor:pointer" data-open="${r[3]}"><div style="height:96px;background:${tbg(r[0])};display:flex;align-items:center;justify-content:center">${thumb(r[0],130,60)}</div><div style="padding:12px 14px"><b style="font-size:14px">${r[1]}</b><div class="muted" style="font-size:12px;margin-top:3px">${r[0]} · ${r[2]}</div></div></div>`).join("")}</div>
+  </div>
+  <div>
+   <div class="soft" style="padding:20px"><div class="row"><b>확인이 필요한 그림</b><span class="pill warn">3</span></div>
+    ${[["T3","부산 극치 해일고","자료 부족 — 포항 14년","p3"],["T2","SWAN 검증 산점도","해상도 부족 — PNG 150 dpi","p2"],["T4","최대 해일고 분포","jet 컬러맵 접근성",""]].map(w=>`<div class="row" style="background:#fff;border-radius:12px;padding:12px;margin-top:10px;cursor:pointer" ${w[3]?`data-open="${w[3]}" data-st="3"`:'data-act="todo"'}><span class="ic warn">!</span><div style="flex:1"><b style="font-size:13.5px">${w[1]}</b><div style="font-size:12px;color:var(--warn-d)">${w[2]}</div></div><span class="tb ${w[0]}">${w[0]}</span></div>`).join("")}
+   </div>
+   <div class="soft" style="padding:20px;margin-top:16px"><div class="row"><b>최근 내보내기</b><span class="spacer"></span><a class="muted" style="cursor:pointer;font-size:12.5px" data-go="exports">기록</a></div>
+    ${[["fig03_elsevier_2col.pdf","오늘 14:02"],["fig03_agu_2col.tif","오늘 14:02"],["fig05_elsevier_15col.png","오늘 11:40"],["fig07_elsevier_1col.eps","어제"]].map(e=>`<div class="row" style="padding:10px 0;border-bottom:1px solid var(--line2)"><span class="mono" style="font-size:12.5px;flex:1">${e[0]}</span><small class="muted" style="font-size:11.5px">${e[1]}</small></div>`).join("")}
+   </div>
+  </div></div></div></div>`;
+}
+/* ---------------- 화면: 내 그림 ---------------- */
+function vFigures(){
+ const folders=[["2026 태풍 힌남노","Coastal Eng. 투고","그림 4개","#E6EDFB"],["학위논문 3장","KSCOE","그림 6개","#E2F3EF"],["NHESS 리비전","Copernicus","그림 3개","#FCEBDD"]];
+ const figs=[["T1","힌남노 조위·파고","PDF · TIFF","2시간 전","p1"],["T3","부산 극치 해일고","EPS","3일 전","p3"],["T2","SWAN 검증 산점도","PNG","어제","p2"],["T4","최대 해일고 분포","PDF","1주 전",""],["T5","테일러 다이어그램","PDF","2주 전",""],["T7","파고 분포 비교","TIFF","2주 전",""],["T8","SMB 파고 추정","—","3주 전","p8"]];
+ return `<div class="app">${homeSide("figures")}<div class="main">${homeTop("그림, 데이터셋 검색")}
+ <div class="content"><div class="row"><h1 class="h1">내 그림</h1><span class="spacer"></span>${["템플릿","저널","수정일"].map(f=>`<button class="btn sm" data-act="todo">${f}: 전체 ▾</button>`).join("")}</div>
+ <div class="lab2" style="margin-top:26px">폴더</div>
+ <div class="grid4">${folders.map(f=>`<div class="card" style="padding:18px;cursor:pointer;background:${f[3]};border:0" data-act="todo"><div style="font-size:22px">🗀</div><b style="display:block;margin-top:10px">${f[0]}</b><div class="muted" style="font-size:12.5px;margin-top:4px">${f[1]} 투고 · ${f[2]}</div></div>`).join("")}<div class="card" style="border:1.5px dashed var(--line3);display:flex;align-items:center;justify-content:center;color:var(--mut);cursor:pointer" data-act="todo">+ 새 폴더</div></div>
+ <div class="lab2" style="margin-top:30px">그림 <span class="muted">${figs.length}</span></div>
+ <div class="grid4">${figs.map((f,i)=>`<div class="card" style="overflow:hidden;position:relative"><div style="height:120px;background:${tbg(f[0])};display:flex;align-items:center;justify-content:center;cursor:pointer" ${f[4]?`data-open="${f[4]}"`:'data-act="todo"'}>${thumb(f[0],150,70)}</div><div style="padding:12px 14px" class="row"><div style="flex:1"><div class="row" style="gap:6px"><span class="tb ${f[0]}">${f[0]}</span><b style="font-size:14px">${f[1]}</b></div><div class="muted" style="font-size:12px;margin-top:5px">${f[2]} · ${f[3]}</div></div><button style="font-size:18px;color:var(--mut);padding:4px 6px" data-act="cardmenu" data-i="${i}">⋮</button></div></div>`).join("")}</div>
+ </div></div></div>`;
+}
+/* ---------------- 화면: 템플릿 ---------------- */
+function vTemplates(){
+ const cats=["전체","시간 변화","모델 검증","극치 통계","공간","분포"];
+ const list=TPL.filter(t=>S.tplFilter==="전체"||t.cat===S.tplFilter);
+ return `<div class="app">${homeSide("templates")}<div class="main">${homeTop("템플릿 검색",`<span class="muted">한국어 · KST</span>`)}
+ <div class="content"><div class="row" style="align-items:flex-end"><div><h1 class="h1">어떤 그림을 만들까요?</h1><p class="lead">해양·해안 논문 112편에서 조사한 빈도순입니다. 샘플 데이터로 바로 열어볼 수 있습니다.</p></div><span class="spacer"></span><button class="btn sm">데이터: <b>전체</b> ▾</button><button class="btn sm">정렬: <b>조사 빈도</b> ▾</button></div>
+ <div class="row" style="margin:22px 0 22px;gap:8px">${cats.map(c=>`<button class="chip ${S.tplFilter===c?"on":""}" data-tplf="${c}">${S.tplFilter===c?"✓ ":""}${c}${c==="전체"?" 8":""}</button>`).join("")}</div>
+ <div class="grid4">${list.map(t=>`<div class="tcard"><div class="art" style="background:${tbg(t.id)}"><span class="id">${t.id}</span><span class="pct">조사 ${t.pct}%</span>${thumb(t.id,150,64)}</div><div class="body"><h3>${t.name}</h3>${t.cols.map(c=>`<span class="tag">${c}</span>`).join("")}<div class="acts"><button class="btn pri sm" data-sample="${t.id}">샘플로 시작</button><button class="btn sm" data-newtpl="${t.id}">데이터 올리기</button></div></div></div>`).join("")}</div>
+ </div></div></div>`;
+}
+/* ---------------- 프로젝트 단계 ---------------- */
+function vProject(){
+ const body=[null,stepData,stepPreview,stepOptions,stepGlobal,stepResults,stepExport][S.step]();
+ return `<div class="app">${projSide()}<div class="main">${projTop()}${body}</div></div>`;
+}
+function stepData(){
+ if(!S.uploaded&&S.proj==="p1") return stepUpload();
+ return stepMap();
+}
+function stepUpload(){
+ const t=tplOf(P().tpl);
+ const req={T1:[["시간","time","ISO 8601 또는 직접 지정한 형식"],["값","value","하나 이상 · 열마다 패널 하나"],["시리즈 구분","series","관측·모델을 나누는 열 (넓은 형식이면 불필요)"]]}[t.id]||t.cols.map(c=>[c,c,""]);
+ return `<div class="content" style="display:grid;grid-template-columns:1fr 360px;gap:28px">
+ <div><h1 class="h1" style="font-size:28px">데이터 올리기</h1><p class="lead">한 파일에 관측과 모델이 함께 있어도, 여러 파일로 나뉘어 있어도 됩니다.</p>
+  <div class="drop" id="drop" style="margin-top:28px"><div style="width:64px;height:64px;border-radius:16px;background:#fff;box-shadow:0 2px 8px rgba(0,0,0,.06);display:flex;align-items:center;justify-content:center;font-size:24px">⤒</div>
+   <b style="font-size:19px">파일을 여기로 끌어 놓으세요</b><span class="muted">여러 파일을 한꺼번에 올릴 수 있습니다 · 최대 200 MB</span>
+   <div class="row"><label class="btn pri" style="display:inline-flex;align-items:center">파일 선택<input type="file" id="file" multiple hidden accept=".csv,.txt,.dat,.xlsx,.nc"></label><button class="btn" data-go="datasets">데이터셋에서 가져오기</button></div>
+   <div class="row" style="gap:6px;margin-top:8px"><span class="pill ok">CSV</span><span class="pill ok">TXT · DAT</span><span class="pill be">Excel</span><span class="pill be">NetCDF</span></div></div>
+  <div class="lab">최근 데이터셋</div><div class="grid3">${[["busan_hinnamnor_2022.csv","8,641행 · 3일 전"],["khoa_annual_max.csv","4 관측소 · 1주 전"],["swan_hs_2022.nc","격자 · 2주 전"]].map(d=>`<div class="card" style="padding:12px 14px;cursor:pointer" data-act="useds"><div class="mono" style="font-size:13.5px">${d[0]}</div><small class="muted" style="font-size:11.5px">${d[1]}</small></div>`).join("")}</div>
+ </div>
+ <div class="soft" style="display:flex;flex-direction:column"><div class="row"><span class="tb dark">${t.id}</span><b style="font-size:16px">${t.name}에 필요한 열</b></div>
+  <div class="lab">필수</div>${req.map(r=>`<div style="background:#fff;border-radius:12px;padding:12px 14px;margin-bottom:10px"><b style="font-weight:600">${r[0]}</b> <span class="mono" style="color:var(--mut)">${r[1]}</span><div class="muted" style="font-size:12px;margin-top:3px">${r[2]}</div></div>`).join("")}
+  <div class="lab">선택</div><div class="row" style="gap:6px;flex-wrap:wrap">${["station","direction","lower · upper"].map(c=>`<span class="chip mono" style="background:#fff;height:26px">${c}</span>`).join("")}</div>
+  <div style="margin-top:auto"><button class="btn" style="width:100%;margin-top:30px" data-act="useds">샘플 데이터로 채우기</button><div style="text-align:center;margin-top:12px"><a class="muted" style="text-decoration:underline;cursor:pointer;font-size:13px" data-act="samplecsv">샘플 CSV 받기</a></div></div>
+ </div></div>`;
+}
+const ROWS=[["2022-09-05 18:00","62.0","3.41",1],["2022-09-05 19:00","88.5","4.12",1],["2022-09-05 20:00","121.3","5.67",1],["2022-09-05 21:00","-999","6.84",4],["2022-09-05 22:00","142.0","7.21",1],["2022-09-05 23:00","118.7","6.90",1],["2022-09-06 00:00","84.2","5.98",1],["2022-09-06 01:00","51.6","4.77",1],["2022-09-06 02:00","30.9","3.85",1],["2022-09-06 03:00","NaN","3.10",4],["2022-09-06 04:00","12.4","2.71",1],["2022-09-06 05:00","-8.0","2.40",1]];
+function stepMap(){
+ const hb=(t,c)=>`<span style="display:inline-block;background:${c||"var(--ink)"};color:${c?"var(--err-d)":"#fff"};font-size:11.5px;font-weight:600;border-radius:6px;padding:3px 7px;font-family:var(--sans);cursor:pointer" ${c?'data-act="mapseries"':""}>${t}</span>`;
+ const cols=["datetime","station","source","eta","hs","qc_flag"];
+ const heads=[hb("시간"),hb("관측소"),S.mapSeries?hb("시리즈"):hb("연결 안 됨 ▾","var(--err-bg)"),hb("값 · 수위"),hb("값 · 파고"),`<span style="display:inline-block;background:var(--bg);color:var(--mut);font-size:11.5px;border-radius:6px;padding:3px 7px;font-family:var(--sans)">무시</span>`];
+ return `<div class="content" style="display:grid;grid-template-columns:1fr 370px;gap:24px">
+ <div style="display:flex;flex-direction:column;min-width:0">
+  <div class="row" style="background:var(--bg2);border-radius:16px;padding:14px 16px"><span class="mono" style="width:40px;height:40px;background:#fff;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:11px">CSV</span><div style="flex:1"><b>busan_hinnamnor_2022.csv</b><div class="muted" style="font-size:12.5px">8,641행 · 6열 · 구분자 쉼표 · UTF-8</div></div><button class="btn sm" data-act="replace">교체</button></div>
+  <div class="row" style="margin:22px 0 12px"><b style="font-size:16px">열 연결</b><span class="spacer"></span><div class="seg light" style="width:180px"><button class="${S.wide?"":"on"}" data-wide="0">긴 형식</button><button class="${S.wide?"on":""}" data-wide="1">넓은 형식</button></div></div>
+  <div class="card" style="overflow:auto;flex:1"><table class="mono" style="font-size:13px"><thead><tr>${cols.map((c,i)=>`<th style="text-align:left;padding:12px 14px;border-bottom:1px solid var(--line);font-weight:600;background:var(--bg2)">${c}<div style="margin-top:8px">${heads[i]}</div></th>`).join("")}</tr></thead>
+  <tbody>${ROWS.map(r=>{const bad=r[1]==="-999"||r[1]==="NaN";const eta=bad?r[1]:(S.unitFix?(parseFloat(r[1])/100).toFixed(3):r[1]);return`<tr>${[r[0],"BUSAN","obs",`<span style="color:${bad?"var(--err)":"inherit"}">${eta}</span>`,r[2],`<span style="color:var(--mut3)">${r[3]}</span>`].map(v=>`<td style="padding:10px 14px;border-bottom:1px solid var(--line)">${v}</td>`).join("")}</tr>`}).join("")}</tbody></table></div>
+ </div>
+ <div class="soft"><b style="font-size:18px">데이터를 어떻게 읽을까요?</b>
+  <div class="lab">시간 형식</div><div class="row" style="background:#fff;border-radius:12px;padding:10px 14px"><span class="mono" style="flex:1">%Y-%m-%d %H:%M</span><span style="color:var(--green-d);font-size:13px">자동 감지</span></div>
+  <div class="lab">원본 시간대 → 표시 시간대</div><div class="seg" style="background:#fff"><button class="${S.tz==="UTC"?"on":""}" data-tz="UTC">UTC</button><button class="${S.tz==="KST"?"on":""}" data-tz="KST">KST (+09)</button></div><div class="muted" style="font-size:12px;margin-top:6px">그림 축은 KST로 변환해 표시합니다.</div>
+  <div class="lab">결측값 처리 · -999, NaN 인식</div><div class="grid3" style="gap:8px">${[["권장","끊어서 표시"],["≤ 3h","선형 보간"],["행 단위","제거"]].map((g,i)=>`<button style="text-align:left;border-radius:12px;padding:12px;background:${S.gap===i?"var(--ink)":"#fff"};color:${S.gap===i?"#fff":"inherit"}" data-gap="${i}"><small style="opacity:.7;font-size:11px">${g[0]}</small><b style="display:block;margin-top:8px;font-size:13.5px">${g[1]}</b></button>`).join("")}</div>
+  <div class="lab">열별 단위</div><div class="grid2" style="gap:8px"><div class="row" style="background:#fff;border-radius:12px;padding:10px 12px;cursor:pointer" data-act="unit"><span class="mono" style="flex:1">eta</span><b style="font-size:13px">${S.unitFix?"cm → m":"m"}</b></div><div class="row" style="background:#fff;border-radius:12px;padding:10px 12px"><span class="mono" style="flex:1">hs</span><b style="font-size:13px">m</b></div></div>
+  <div style="margin-top:16px;display:flex;flex-direction:column;gap:8px">
+   ${S.mapSeries?"":`<div class="alert err"><span><b>필수 열 누락</b> — ‘시리즈 구분’ 열이 연결되지 않았습니다.</span><a data-act="mapseries">열 연결</a></div>`}
+   ${S.unitFix?"":`<div class="alert warn"><span><b>단위 불일치 의심</b> — eta 최댓값 142, cm로 추정됩니다.</span><a data-act="unit">m로 변환</a></div>`}
+   ${S.mapSeries&&S.unitFix?`<div class="alert ok"><span class="ic ok">${CHECK}</span>필수 열이 모두 연결되었습니다.</div>`:""}
+  </div></div></div>`;
+}
+function spark(kind){
+ let p="";for(let i=0;i<=80;i++){const x=i/80*330;let y;if(kind==="osc")y=32+Math.sin(i/80*Math.PI*2*8)*18*(1+.3*Math.exp(-((i-35)**2)/60));else y=60-48*Math.exp(-((i-40)**2)/(2*9**2));p+=`${i?"L":"M"}${x.toFixed(1)} ${y.toFixed(1)}`}
+ return `<svg viewBox="0 0 330 64" width="100%" height="64"><path d="${p}" fill="none" stroke="#111318" stroke-width="1.4"/></svg>`;
+}
+function stepPreview(){
+ const cards=[["eta","수위","m","osc",["2,160","0.6%","-1.21","1.42"]],["hs","유의파고","m","bump",["2,160","0.0%","0.32","7.21"]],["u10","풍속","m/s","bump",["2,160","0.0%","1.1","38.4"]],["hs_adcirc","ADCIRC 파고","m","bump",["1,892","12.4%","0.28","6.64"]]];
+ return `<div class="content" style="display:grid;grid-template-columns:1fr 340px;gap:24px">
+ <div><div class="grid4" style="gap:14px">${[["기간 (KST)","09-01 – 09-10"],["시간 간격","1시간 · 일정"],["관측소","부산 1"],["시리즈","관측 · SWAN · ADCIRC"]].map(k=>`<div style="background:var(--bg2);border-radius:14px;padding:16px"><small class="muted" style="font-size:12px">${k[0]}</small><div style="font-weight:700;font-size:16px;margin-top:6px">${k[1]}</div></div>`).join("")}</div>
+  <div class="grid2" style="margin-top:20px">${cards.map(c=>`<div class="card" style="padding:18px"><div class="row"><b class="mono">${c[0]}</b><small class="muted">${c[1]}</small><span class="spacer"></span><span class="pill" style="background:var(--bg)">${c[2]}</span></div><div style="margin:16px 0">${spark(c[3])}</div><div class="grid4" style="gap:6px">${["N","결측","최소","최대"].map((h,i)=>`<div><small class="muted" style="font-size:11px">${h}</small><div class="mono" style="font-size:13px;color:${i===1&&c[4][1]==="12.4%"?"var(--warn)":"inherit"}">${c[4][i]}</div></div>`).join("")}</div></div>`).join("")}</div></div>
+ <div class="soft" style="display:flex;flex-direction:column"><b style="font-size:18px">자동 점검</b>
+  ${["시간이 단조 증가하고 중복이 없습니다","필수 열 3개가 모두 연결되었습니다","eta를 cm → m로 변환했습니다"].map(t=>`<div class="row" style="background:#fff;border-radius:12px;padding:12px 14px;margin-top:10px;font-size:13.5px"><span class="ic ok">${CHECK}</span>${t}</div>`).join("")}
+  <div class="alert warn" style="margin-top:10px;align-items:flex-start"><span class="ic warn">!</span><span><b>결측 비율 높음</b> — ADCIRC 12.4%. 보간 구간은 점선으로 그립니다. <a style="margin:0;font-weight:500" data-step="1">처리 방법 변경</a></span></div>
+  <div class="muted" style="margin-top:auto;font-size:12.5px;line-height:1.6;padding-top:20px">점검을 통과하면 ③에서 실시간 미리보기로 그림을 다듬습니다.</div></div></div>`;
+}
+/* 단계 3: 그림 옵션 */
+function specBar(){
+ const p=P(),pr=PRESETS[p.preset],w=pr.w[p.width]||pr.w[2]||190;
+ const extra=p.tpl==="T2"?" · 1 × 2":"";
+ const okW=w<=pr.w[2],okH=p.h<=pr.maxH;
+ return `<div class="row" style="gap:8px"><span class="chip" style="background:#fff;font-weight:600">${p.preset} · ${["1단","1.5단","2단","직접"][p.width]}</span><span class="chip mono" style="background:#fff">${w} × ${p.h} mm${extra}</span>${p.tpl==="T1"?`<span class="pill ok" style="height:26px">${CHECK} 폭</span><span class="pill ${okH?"ok":"err"}" style="height:26px">${okH?CHECK:"!"} 높이</span>`:`<span class="pill ${okW&&okH?"ok":"err"}" style="height:26px">${CHECK} 규격 적합</span>`}<span class="spacer"></span><span class="muted" style="font-size:12.5px">실시간 · 100%</span></div>`;
+}
+function stepOptions(){
+ const t=P().tpl;
+ if(S.computing) return computingView();
+ const left={T1:optT1,T2:optT2,T3:optT3,T8:optT8}[t]();
+ const fig={T1:()=>fig_T1(S.t1),T2:()=>fig_T2(S.t2),T3:()=>fig_T3(S.t3),T8:fig_T8}[t]();
+ const warn=t==="T3"&&S.t3.station==="포항"&&S.t3.dist==="GEV"?`<div class="alert warn" style="margin-top:14px"><span class="ic warn">!</span><span><b>자료 부족</b> — 포항 연최대치 14년. GEV 적합에는 20년 이상을 권장합니다.</span><a data-act="gumbel">포항만 Gumbel로</a></div>`:t==="T3"?`<div class="alert warn" style="margin-top:14px"><span class="ic warn">!</span><span><b>자료 부족</b> — 포항 연최대치 14년. GEV 적합에는 20년 이상을 권장합니다. (현재 그림: 부산 42년)</span><a data-act="gumbel">포항만 Gumbel로</a></div>`:"";
+ const maxw={T1:700,T2:760,T3:740,T8:600}[t];
+ return `<div class="content split" style="grid-template-columns:370px 1fr"><div class="pane" style="border-right:1px solid var(--line)">${left}</div>
+ <div class="stage">${specBar()}${warn}<div class="paper" id="paper" style="width:100%;max-width:${maxw}px;padding:10px">${fig}</div></div></div>`;
+}
+function computingView(){
+ return `<div class="content split" style="grid-template-columns:370px 1fr"><div class="pane" style="border-right:1px solid var(--line)">${[[14,130],[40],[40],[40],[0],[12,100],[36],[36],[60],[36,230]].map(([h,w])=>h?`<div class="skel" style="height:${h}px;width:${w?w+"px":"100%"};margin-bottom:14px"></div>`:`<div class="sep"></div>`).join("")}</div>
+ <div class="stage" style="position:relative"><div class="paper" style="width:640px;height:420px;display:flex;align-items:center;justify-content:center;opacity:.9">${LOGO(48)}</div>
+ <div style="position:absolute;right:20px;bottom:20px;background:var(--ink);color:#fff;border-radius:18px;padding:18px 20px;width:340px"><div class="row"><small style="color:#9AA0AE">그림 계산</small><span class="spacer"></span><small class="mono" style="color:#9AA0AE" id="cstep">${S.computing} / 4</small></div>
+ ${["데이터 읽기 · 4 관측소","GEV 모수 추정 (L-moments)","신뢰구간 Bootstrap 1,000","미리보기 그리기"].map((s,i)=>`<div class="row" style="margin-top:10px;font-size:13.5px;color:${i+1>S.computing?"#6B7280":"#fff"}">${i+1<S.computing?`<span class="ic ok" style="width:18px;height:18px">${CHECK}</span>`:i+1===S.computing?'<span class="spin"></span>':'<span style="width:16px;height:16px;border:1.5px solid #4B5160;border-radius:50%"></span>'}${s}</div>`).join("")}
+ <div style="height:4px;background:#2A2D35;border-radius:2px;margin-top:14px"><div style="height:4px;background:#3B6FE0;border-radius:2px;width:${S.computing*25-10}%;transition:.3s"></div></div></div></div></div>`;
+}
+const selBox=(v,act)=>`<span class="sel" ${act?`data-act="${act}"`:""}>${v} ▾</span>`;
+function optT1(){
+ const o=S.t1;
+ return `<div class="seg light" style="margin-bottom:16px"><button class="${o.tab===0?"on":""}" data-t1tab="0">필수 데이터</button><button class="${o.tab===1?"on":""}" data-t1tab="1">옵션 · 5</button></div>
+ <div class="field"><span>시간</span>${selBox("datetime")}</div><div class="field"><span>값 (패널)</span>${selBox("eta, hs, u10")}</div><div class="field"><span>시리즈 구분</span>${selBox("source","series")}</div>
+ <div class="sep" style="margin:16px 0"></div><div class="cap" style="padding:0">옵션</div>
+ <div class="lab2">패널별 y축 라벨</div>${o.labels.map((l,i)=>`<div class="row" style="margin-bottom:8px"><span class="muted" style="width:28px">(${"abc"[i]})</span><input class="inp" data-t1lab="${i}" value="${esc(l)}"></div>`).join("")}
+ <div class="lab2">시리즈 · 관측 여부 · 선 종류</div>
+ ${[["#111318","관측 (KHOA)","관측","● 점"],["#3B6FE0","SWAN","모델","— 실선"],["#E8833A","ADCIRC","모델","- - 파선"]].map(s=>`<div class="row" style="margin-bottom:8px;font-size:13.5px"><span class="swatch" style="background:${s[0]};width:12px;height:12px;border-radius:3px"></span><span style="flex:1">${s[1]}</span><span class="pill" style="background:${s[2]==="관측"?"var(--ink)":"var(--bg)"};color:${s[2]==="관측"?"#fff":"inherit"};width:52px;justify-content:center">${s[2]}</span><span class="muted" style="width:54px;font-size:12px">${s[3]}</span></div>`).join("")}
+ <span class="pill be" style="font-size:11.5px;padding:4px 8px">시리즈별 색·축 범위 직접 지정 — 백엔드 필요</span>
+ <div class="row" style="margin-top:20px"><span style="flex:1">불확실성 밴드 <span class="muted">lower–upper</span></span><button class="tog ${o.band?"on":""}" data-t1="band"></button></div>
+ <div class="row" style="margin-top:16px"><span style="flex:1">방향 보조축 <span class="muted">(c) 풍향</span></span><button class="tog ${o.dir?"on":""}" data-t1="dir"></button></div>
+ <div class="lab2" style="margin-top:20px">폭풍 강조 구간</div><div class="row"><input class="inp mono" value="${o.storm[0]}"><span class="muted">→</span><input class="inp mono" value="${o.storm[1]}"></div>`;
+}
+function optT2(){
+ const o=S.t2,M=["N","Bias","RMSE","R","MAE","R²","NSE","IOA","SI","Skill"];
+ return `<div class="cap" style="padding:0 0 10px">필수 데이터</div><div class="field"><span>관측 열</span>${selBox("obs_hs")}</div><div class="field"><span>모델 열 <span class="muted">· 열마다 패널</span></span>${selBox("swan, adcirc")}</div>
+ <div class="sep" style="margin:16px 0"></div><div class="cap" style="padding:0">옵션</div>
+ <div class="lab2">표시할 지표</div><div class="row" style="flex-wrap:wrap;gap:6px">${M.map(m=>`<button class="chip ${o.metrics.has(m)?"on":""}" data-metric="${m}">${o.metrics.has(m)?"✓ ":""}${m==="IOA"?`<span class="tip" data-tip="IOA — Willmott 일치 지수. 0–1, 1에 가까울수록 모델이 관측과 잘 맞습니다.">IOA</span>`:m}</button>`).join("")}</div>
+ <div class="lab2">±오차선</div><div class="seg">${["없음","±10%","±20%","직접"].map((t,i)=>`<button class="${o.err===i?"on":""}" data-err="${i}">${t}</button>`).join("")}</div>
+ <div class="row" style="margin-top:16px"><span style="flex:1">회귀선 <span class="muted">최소제곱 · 식 표시</span></span><button class="tog ${o.fit?"on":""}" data-t2="fit"></button></div>
+ <div class="lab2">밀도 표시</div><div class="seg">${["점만","Hexbin","KDE 색"].map((t,i)=>`<button class="${o.dens===i?"on":""}" data-dens="${i}">${t}</button>`).join("")}</div>
+ <div class="field" style="margin-top:10px;background:#fff;border:1px solid var(--line2);cursor:pointer" data-act="cmapmenu"><span>컬러맵</span><span class="row" style="gap:8px"><span class="cmbar" style="background:${CMAPS[o.cmap]}"></span><b>${o.cmap} ▾</b></span></div>
+ ${o.cmap==="jet"?`<div class="alert warn"><span><b>jet 컬러맵 접근성</b> — 색각 이상자가 구분하기 어렵고 명도가 왜곡됩니다.</span><a data-act="cividis">cividis로</a></div>`:""}
+ <div class="row" style="margin-top:12px"><span style="flex:1">x·y 축 범위 같게</span><button class="tog ${o.same?"on":""}" data-t2="same"></button></div>`;
+}
+function optT3(){
+ const o=S.t3;
+ return `<div class="cap" style="padding:0 0 10px">필수 데이터</div><div class="field"><span>연최대치</span>${selBox("surge_max")}</div><div class="field"><span>관측소 <span class="muted">· 선택</span></span><span class="sel" data-act="station">station = ${o.station} ▾</span></div>
+ <div class="sep" style="margin:16px 0"></div><div class="cap" style="padding:0">옵션</div>
+ <div class="lab2">분포</div><div class="seg">${["GEV","Gumbel"].map(d=>`<button class="${o.dist===d?"on":""}" data-dist="${d}">${d}</button>`).join("")}</div>
+ <div class="row" style="margin-top:12px"><span style="flex:1">Gumbel 겹쳐 그리기</span><button class="tog ${o.gumbel?"on":""}" data-t3="gumbel"></button></div>
+ <div class="field" style="background:#fff;border:1px solid var(--line2);margin-top:10px"><span>모수 추정</span><b>L-moments ▾</b></div>
+ <div class="lab2">신뢰구간</div><div class="seg">${["90%","95%","99%"].map((t,i)=>`<button class="${o.ci===i?"on":""}" data-ci="${i}">${t}</button>`).join("")}</div>
+ <div class="field" style="background:#fff;border:1px solid var(--line2);margin-top:10px"><span>방법</span><b>Bootstrap 1,000회 ▾</b></div>
+ <div class="lab2">표시할 재현기간 (년)</div><div class="row" style="flex-wrap:wrap;gap:6px">${[2,5,10,20,50,100,200,500].map(r=>`<button class="chip mono ${o.rp.has(r)?"on":""}" data-rp="${r}">${r}</button>`).join("")}<button class="chip dash" data-act="todo">+ 직접</button></div>
+ <div class="field" style="background:#fff;border:1px solid var(--line2);margin-top:14px;cursor:pointer" data-act="pp"><span>플로팅 위치</span><b>${o.pp} ▾</b></div>`;
+}
+function optT8(){
+ return `<div class="cap" style="padding:0 0 10px">필수 데이터</div><div class="field"><span>입력 변수</span>${selBox("u10, fetch")}</div><div class="field"><span>관측값</span>${selBox("hs")}</div>
+ <div class="sep" style="margin:16px 0"></div><div class="cap" style="padding:0">옵션</div>
+ <div class="kv" style="cursor:pointer" data-act="formula"><span>수식 <span class="pill be">백엔드</span></span><b style="text-decoration:underline">Hs = 0.283·U²/g·tanh(…) ✎</b></div>
+ <div class="kv"><span>계수 표시</span><b>그림 안</b></div><div class="kv"><span>비교 지표</span><b>RMSE · R</b></div><div class="kv"><span>곡선 범위</span><b>데이터 범위</b></div>
+ <button class="btn" style="width:100%;margin-top:16px" data-act="formula">수식 편집기 열기</button>
+ <div class="alert" style="background:#EEF3FD;color:#2856B8;margin-top:14px;font-size:12.5px">허용 함수: sqrt, log, exp, pow, min, max — 그 밖의 코드는 실행하지 않습니다.</div>`;
+}
+/* 단계 4: 전역 설정 */
+function stepGlobal(){
+ const p=P(),g=S.g;
+ const names=Object.keys(PRESETS);
+ const pr=PRESETS[p.preset];const w=p.width===3?p.wCustom||175:(pr.w[p.width]||pr.w[2]);
+ const scale=230/(pr.w[2]);const okH=p.h<=pr.maxH;
+ return `<div class="content" style="display:grid;grid-template-columns:1fr 340px;gap:24px">
+ <div><div class="row"><b style="font-size:17px">저널 프리셋</b><span class="spacer"></span><small class="muted">규정은 2026-11 기준 · 미확인 프리셋은 직접 확인하세요</small></div>
+ <div class="grid4" style="gap:12px;margin-top:14px">${names.map(n=>{const q=PRESETS[n];return`<div class="card" style="padding:14px 14px 12px;cursor:pointer;${p.preset===n?"border-color:var(--ink);box-shadow:0 0 0 1px var(--ink)":""}" data-preset="${n}"><div class="row"><b style="font-size:15px;flex:1">${n}</b><span class="pill ${q.ok?"ok":"warn"}" style="font-size:10.5px">${q.ok?"규정 확인":"⚠ 규정 미확인"}</span></div><div class="muted" style="font-size:12px;margin:6px 0 8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${q.j}</div><div class="mono" style="font-size:12px">${q.w.map(v=>v||"—").join(" · ")} mm</div></div>`}).join("")}<div class="card" style="border:1.5px dashed var(--line3);display:flex;align-items:center;justify-content:center;color:var(--mut);cursor:pointer;font-size:13px" data-go="presets">+ 프리셋 추가</div></div>
+ <div class="grid2" style="margin-top:22px;gap:22px">
+  <div><div class="lab" style="margin-top:0">폭</div><div class="seg">${["1단","1.5단","2단","직접"].map((t,i)=>`<button class="${p.width===i?"on":""}" data-width="${i}" style="height:44px;line-height:1.2">${t}<br><small class="mono" style="font-size:10px;opacity:.7">${i===3?"mm":(pr.w[i]||"—")}</small></button>`).join("")}</div></div>
+  <div><div class="lab" style="margin-top:0">높이 기준</div><div class="row"><div class="seg" style="flex:1">${["높이 mm","종횡비"].map((t,i)=>`<button class="${g.hmode===i?"on":""}" data-hmode="${i}">${t}</button>`).join("")}</div><div class="row card" style="height:44px;padding:0 12px;width:120px"><input class="mono" id="hin" value="${p.h}" style="border:0;width:50px;outline:0;font-size:14px"><span class="mono muted">mm</span></div></div></div>
+  <div><div class="lab" style="margin-top:0">패널 행 × 열</div><div class="row">${["rows","cols"].map((k,i)=>`${i?'<span class="muted">×</span>':""}<div class="row card" style="height:40px;padding:0 4px;gap:0"><button style="width:32px;height:32px" data-rc="${k}" data-d="-1">-</button><span class="mono" style="width:34px;text-align:center">${g[k]}</span><button style="width:32px;height:32px" data-rc="${k}" data-d="1">+</button></div>`).join("")}<div style="display:grid;grid-template-columns:repeat(${g.cols},1fr);gap:3px;width:46px;margin-left:12px">${Array(g.rows*g.cols).fill('<i style="height:'+Math.max(6,30/g.rows)+'px;background:var(--ink);border-radius:2px"></i>').join("")}</div></div></div>
+  <div><div class="lab" style="margin-top:0">축 공유</div><div class="seg">${["없음","x축","y축","모두"].map((t,i)=>`<button class="${g.share===i?"on":""}" data-share="${i}">${t}</button>`).join("")}</div></div>
+ </div>
+ <div class="row" style="margin-top:22px"><span class="lab" style="margin:0">패널 라벨</span><button class="tog ${g.labels?"on":""}" data-act="labels"></button></div>
+ <div class="row" style="margin-top:10px;gap:6px;${g.labels?"":"opacity:.4;pointer-events:none"}"><small class="muted">위치</small>${["좌상단 안쪽","좌상단 바깥","축 제목 앞"].map((t,i)=>`<button class="chip ${g.lpos===i?"on":""}" data-lpos="${i}">${t}</button>`).join("")}<small class="muted" style="margin-left:14px">형식</small>${["(a)","(A)","a"].map((t,i)=>`<button class="chip mono ${g.lfmt===i?"on":""}" data-lfmt="${i}">${t}</button>`).join("")}</div>
+ </div>
+ <div class="soft" style="display:flex;flex-direction:column"><b style="font-size:18px">규격 점검</b>
+  <div style="background:#fff;border-radius:16px;padding:16px;margin-top:16px;height:320px;display:flex;justify-content:center"><div style="width:${pr.w[2]*scale}px;height:${pr.maxH*scale}px;border:1px dashed var(--mut3);position:relative">
+   <div style="width:${Math.min(w,pr.w[2]*1.2)*scale}px;height:${Math.min(p.h,pr.maxH*1.1)*scale}px;background:${okH?"var(--ink)":"var(--err)"};color:#fff;display:flex;align-items:center;justify-content:center" class="mono">${w} × ${p.h}</div>
+   <small style="position:absolute;right:6px;bottom:4px;font-size:10.5px;color:var(--mut)">최대 ${pr.w[2]} × ${pr.maxH} mm</small></div></div>
+  ${[[`폭 ${w} mm`,w<=pr.w[2]],[`높이 ${p.h} mm`,okH],[`최소 글꼴 ${pr.min} pt`,true],[`선 굵기 ≥ ${pr.lw} pt`,true]].map(c=>`<div class="row" style="background:#fff;border-radius:12px;padding:11px 14px;margin-top:8px;font-size:13.5px"><span style="flex:1">${c[0]}</span><b style="color:${c[1]?"var(--green-d)":"var(--err-d)"};font-size:13px">${c[1]?"✓ 적합":"✕ 초과"}</b></div>`).join("")}
+  ${okH?"":`<div class="alert err" style="margin-top:10px"><span><b>저널 규격 초과</b> — 높이 ${p.h} mm가 ${p.preset} 최대 ${pr.maxH} mm를 넘습니다.</span><a data-act="fitmax">최대로 맞춤</a></div>`}
+  ${pr.ok?"":`<div class="alert warn" style="margin-top:10px"><span>${p.preset} 규정은 아직 확인되지 않았습니다. 투고 전 Guide for Authors를 확인하세요.</span></div>`}
+ </div></div>`;
+}
+/* 단계 5: 결과 표 */
+function stepResults(){
+ const st=["부산","인천","목포","포항"],rows=[];
+ const base={부산:[[.04,.21,.15,.94,.88,.86,.96,.18,.86,"8,641"],[-.07,.26,.19,.91,.83,.80,.94,.22,.80,"8,641"]],인천:[[.11,.34,.27,.89,.79,.74,.92,.29,.74,"8,602"],[.08,.31,.24,.90,.81,.77,.93,.27,.77,"8,602"]],목포:[[-.02,.18,.13,.95,.90,.89,.97,.16,.89,"8,640"],[-.05,.22,.17,.93,.86,.84,.96,.19,.84,"8,640"]],포항:[[.09,.29,.22,.87,.76,.71,.91,.25,.71,"7,935"],[.13,.35,.28,.84,.71,.64,.89,.31,.64,"7,935"]]};
+ if(S.res.by===0)st.forEach(s=>["SWAN","ADCIRC"].forEach((m,j)=>rows.push([s,m,...base[s][j]])));
+ else ["SWAN","ADCIRC"].forEach((m,j)=>{const a=st.map(s=>base[s][j]);rows.push(["전체",m,...a[0].map((_,k)=>k===9?"33,818":(a.reduce((x,r)=>x+r[k],0)/4).toFixed(2))])});
+ const f=v=>typeof v==="number"?(v<0?"-":"")+Math.abs(v).toFixed(2):v;
+ const H=["관측소 · 모델","Bias","RMSE","MAE","R","R²","NSE",`<span class="tip" data-tip="IOA — Willmott 일치 지수. 0–1, 1에 가까울수록 모델이 관측과 잘 맞습니다.">IOA</span>`,"SI","Skill","N"];
+ const rp=[["2년","0.82 (0.77–0.88)","1.06 (1.01–1.13)","0.89 (0.84–0.96)","0.62 (0.53–0.74)"],["10년","1.12 (1.02–1.24)","1.40 (1.31–1.52)","1.18 (1.08–1.30)","0.87 (0.70–1.09)"],["50년","1.52 (1.38–1.70)","1.85 (1.71–2.02)","1.57 (1.42–1.74)","1.22 (0.96–1.54)"],["100년","1.72 (1.56–1.93)","2.07 (1.91–2.27)","1.77 (1.60–1.97)","1.40 (1.11–1.76)"],["200년","1.95 (1.77–2.17)","2.31 (2.13–2.54)","1.98 (1.80–2.21)","1.60 (1.28–2.01)"]];
+ return `<div class="content"><div class="row"><b style="font-size:20px">검증 지표</b><span class="chip" style="height:24px;font-size:12px">4 관측소 × 2 모델</span><span class="spacer"></span><div class="seg light" style="width:180px"><button class="${S.res.by===0?"on":""}" data-resby="0">관측소별</button><button class="${S.res.by===1?"on":""}" data-resby="1">모델별</button></div><button class="btn sm" data-act="csv">CSV</button><button class="btn sm" data-act="latex">LaTeX 표 복사</button></div>
+ <table class="dt" style="margin-top:12px"><thead><tr>${H.map(h=>`<th>${h}</th>`).join("")}</tr></thead><tbody>${rows.map(r=>`<tr><td>${r[0]} <span class="mono muted">· ${r[1]}</span></td>${r.slice(2).map((v,k)=>`<td class="mono" style="${k===1?"font-weight:600":""}${k===9?";color:var(--mut)":""}">${f(v)}</td>`).join("")}</tr>`).join("")}</tbody></table>
+ <div class="sep" style="margin:22px 0"></div>
+ <div class="row"><b style="font-size:20px">재현값</b><span class="chip" style="height:24px;font-size:12px">GEV · L-moments · 95% CI (Bootstrap)</span><span class="spacer"></span><small class="muted">단위 m · 괄호는 신뢰구간</small></div>
+ <table class="dt" style="margin-top:12px"><thead><tr><th>재현기간</th><th>부산 (42년)</th><th>인천 (38년)</th><th>목포 (35년)</th><th>포항 (14년) ⚠</th></tr></thead><tbody>${rp.map(r=>`<tr>${r.map((v,i)=>`<td class="${i?"mono":""}" style="${i===4?"color:var(--warn)":""}">${v}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`;
+}
+/* 단계 6: 내보내기 */
+function countFiles(){let n=0;S.exp.presets.forEach(()=>{n+=S.exp.fmt.size});return n}
+function stepExport(){
+ const e=S.exp,F=[["PDF","벡터 · 권장"],["SVG","벡터"],["EPS","벡터"],["PNG","래스터"],["TIFF","래스터"]];
+ const pres=[["Elsevier","190 × 120","fig03_elsevier_2col",true],["AGU","190 × 120","fig03_agu_2col",true],["Copernicus","170 × 107","fig03_copernicus_2col",true],["KSCOE","170 × 107","fig03_kscoe_2col",false],["MDPI","170 × 107","fig03_mdpi_2col",false]];
+ const files=[];pres.filter(p=>e.presets.has(p[0])).forEach(p=>files.push(p[2]+"."+[...e.fmt].map(f=>f.toLowerCase().replace("tiff","tif")).join(" · .")));
+ const dpi=[300,600,1000][e.dpi]||600;
+ const lowdpi=e.fmt.has("PNG")&&e.dpi===-1;
+ return `<div class="content" style="display:grid;grid-template-columns:1fr 360px;gap:24px">
+ <div><b style="font-size:17px">형식</b> <small class="muted">· 여러 개 선택 가능</small>
+ <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin-top:12px">${F.map(f=>{const on=e.fmt.has(f[0]);return`<button style="text-align:left;border-radius:14px;padding:14px;border:1px solid ${on?"var(--ink)":"var(--line2)"};background:${on?"var(--ink)":"#fff"};color:${on?"#fff":"inherit"}" data-fmt="${f[0]}"><div class="row"><b class="mono" style="font-size:15px;flex:1">${f[0]}</b><span style="width:18px;height:18px;border-radius:5px;background:${on?"#fff":"var(--bg)"};color:var(--ink);display:flex;align-items:center;justify-content:center">${on?CHECK:""}</span></div><small style="opacity:.65;font-size:11.5px">${f[1]}</small></button>`}).join("")}</div>
+ <div class="grid2" style="margin-top:20px"><div><div class="lab" style="margin-top:0">래스터 해상도 (PNG · TIFF)</div><div class="seg">${["300 dpi","600 dpi","1000 선화","직접"].map((t,i)=>`<button class="${e.dpi===i?"on":""}" data-dpi="${i}">${t}</button>`).join("")}</div></div>
+ <div><div class="lab" style="margin-top:0">색 · 글꼴</div><div class="row" style="gap:6px">${["RGB","CMYK"].map((t,i)=>`<button class="chip ${e.color===i?"on":""}" data-color="${i}">${t}</button>`).join("")}<span class="chip">글꼴 포함 ✓</span><span class="chip">TIFF LZW</span></div></div></div>
+ <div class="row" style="margin-top:24px"><b style="font-size:17px">여러 저널 프리셋으로 한 번에</b><span class="spacer"></span><small class="muted">비율 유지 · 폭만 바꿔 다시 배치</small></div>
+ <table class="dt" style="margin-top:8px"><thead><tr><th></th><th>프리셋</th><th>크기 (mm)</th><th>파일 이름</th><th>점검</th></tr></thead><tbody>${pres.map(p=>{const on=e.presets.has(p[0]);return`<tr style="cursor:pointer" data-xp="${p[0]}"><td style="width:36px"><span style="width:18px;height:18px;border-radius:5px;background:${on?"var(--ink)":"var(--line2)"};color:#fff;display:flex;align-items:center;justify-content:center">${on?CHECK:""}</span></td><td><b>${p[0]} · 2단</b></td><td class="mono">${p[1]}</td><td class="mono">${p[2]}</td><td>${p[3]?`<span style="color:var(--green-d);font-size:12.5px">✓ 적합</span>`:`<span style="color:var(--warn);font-size:12.5px">⚠ 규정 미확인</span>`}</td></tr>`}).join("")}</tbody></table></div>
+ <div style="display:flex;flex-direction:column;gap:14px">
+  <div style="background:var(--ink);color:#fff;border-radius:20px;padding:22px"><small style="color:#9AA0AE">저장될 파일</small><div style="font-size:24px;font-weight:700;margin:8px 0 12px">${countFiles()}개 · ${e.presets.size} 프리셋</div>
+   <div class="mono" style="font-size:12.5px;line-height:1.8;color:#E3E5EA">${files.join("<br>")||"<span style='color:#6B7280'>선택된 항목 없음</span>"}</div>
+   <button class="btn" style="width:100%;margin-top:16px;border:0;color:var(--ink)" data-act="zip">ZIP으로 저장</button></div>
+  <div class="soft" style="padding:20px;flex:1;display:flex;flex-direction:column"><div class="row"><b>설정 · 코드</b><span class="spacer"></span><span class="pill be">백엔드 필요</span></div>
+   <div class="row" style="background:#fff;border-radius:12px;padding:12px 14px;margin-top:12px"><span style="flex:1">프로젝트 파일 <span class="mono muted">.fsproj</span></span><b style="cursor:pointer" data-act="saveproj">저장</b></div>
+   <div class="row" style="background:#fff;border-radius:12px;padding:12px 14px;margin-top:8px"><span style="flex:1">Python 코드 <span class="mono muted">matplotlib</span></span><b style="cursor:pointer" data-act="code">내보내기</b></div>
+   <pre class="mono" style="background:var(--ink);color:#E3E5EA;border-radius:14px;padding:16px;font-size:12px;line-height:1.6;margin:10px 0 0;flex:1;overflow:auto"><span style="color:#6B7280"># fig03 · Elsevier 2단</span>
+import coastfig as cf
+cf.use("elsevier")
+fig, ax = cf.figure("double", ${P().h}/25.4, nrows=3, sharex=True)
+cf.stacked_timeseries(ax, t, panels,
+    highlight=("${S.t1.storm[0]}", "${S.t1.storm[1]}"))
+cf.panel_labels(ax)
+cf.savefig(fig, "fig03.pdf", kind="combo")  <span style="color:#6B7280"># ${dpi} dpi</span></pre></div>
+ </div></div>`;
+}
+/* ---------------- 화면: 데이터셋 ---------------- */
+const DS=[["busan_hinnamnor_2022.csv","2022-09-01 – 09-10","CSV","1.2 MB","8,641행 · 6열","그림 2","3일 전"],["khoa_annual_max.csv","1980 – 2025 · 4 관측소","CSV","84 KB","168행 · 4열","그림 1","1주 전"],["swan_hs_2022.nc","2022-09 · time, lat, lon","NetCDF","412 MB","격자 240 × 180 × 720","그림 1","2주 전"],["adcirc_maxele.nc","최대 수위","NetCDF","96 MB","비정형 52,310 노드","—","3주 전"],["korea_coast.geojson","WGS84","GeoJSON","3.4 MB","해안선 1,204개","그림 2","1달 전"],["wave_buoy_2021.xlsx","2021 · 1시간","Excel","2.1 MB","시트 3 · 26,280행","—","1달 전"],["typhoon_track_best.csv","1951 – 2025","CSV","46 KB","1,420행 · 8열","—","2달 전"]];
+function vDatasets(){
+ const d=DS[S.dsSel];
+ return `<div class="app">${homeSide("datasets")}<div class="main">${homeTop("파일 이름, 열 이름 검색",`<span class="muted">사용량 518 MB / 5 GB</span><button class="btn pri" data-act="upload">+ 데이터 올리기</button>`)}
+ <div class="content split" style="grid-template-columns:1fr 380px"><div class="pane" style="padding:28px 32px">
+  <div class="row"><h1 class="h1">데이터셋</h1><span class="chip" style="height:24px">7</span><span class="spacer"></span>${["전체","표 (CSV · Excel)","격자 (NetCDF)","해안선"].map((t,i)=>`<span class="chip ${i?"":"on"}">${t}</span>`).join("")}</div>
+  <div class="row muted" style="font-size:12.5px;padding:14px 14px 6px"><span style="flex:2.4">이름</span><span style="width:90px">형식</span><span style="width:80px">크기</span><span style="flex:1.6">구조</span><span style="width:70px">사용</span><span style="width:60px">수정</span></div>
+  ${DS.map((r,i)=>`<div class="row card" style="padding:12px 14px;margin-bottom:10px;cursor:pointer;${S.dsSel===i?"border-color:var(--ink);box-shadow:0 0 0 1px var(--ink)":""}" data-ds="${i}"><div style="flex:2.4;min-width:0"><div class="mono" style="font-size:13.5px">${r[0]}</div><small class="muted" style="font-size:11.5px">${r[1]}</small></div><span style="width:90px"><span class="tag" style="font-weight:600">${r[2]}</span>${r[2]==="CSV"?"":'<span style="color:var(--warn)">◌</span>'}</span><span class="mono" style="width:80px;font-size:13px">${r[3]}</span><span style="flex:1.6;font-size:13px">${r[4]}</span><span style="width:70px;font-size:13px">${r[5]}</span><small class="muted" style="width:60px">${r[6]}</small></div>`).join("")}
+  <small style="color:var(--warn-d)">◌ NetCDF · Excel · GeoJSON 읽기는 백엔드 추가가 필요합니다</small></div>
+ <div class="pane" style="border-left:1px solid var(--line);display:flex;flex-direction:column"><div class="row"><b class="mono" style="font-size:15px;flex:1">${d[0]}</b><button class="x" data-ds="-1">×</button></div><small class="muted">${d[2]} · ${d[3]} · UTF-8</small>
+  <div class="grid2" style="gap:8px;margin-top:16px"><div style="background:var(--bg2);border-radius:12px;padding:10px 12px"><small class="muted" style="font-size:11px">기간</small><div style="font-weight:700">${d[1].split(" · ")[0]}</div></div><div style="background:var(--bg2);border-radius:12px;padding:10px 12px"><small class="muted" style="font-size:11px">구조</small><div style="font-weight:700;font-size:13px">${d[4]}</div></div></div>
+  ${S.dsSel===0?`<div class="lab">열 6</div>${[["datetime","시간","2022-09-01 00:0…"],["station","문자","BUSAN"],["source","문자","obs · swan · ad…"],["eta","실수 · cm","-121 – 142"],["hs","실수 · m","0.32 – 7.21"],["qc_flag","정수","1 · 4"]].map(c=>`<div class="row" style="padding:9px 4px;border-bottom:1px solid var(--line);font-size:13px"><b class="mono" style="width:90px">${c[0]}</b><span class="muted" style="width:90px">${c[1]}</span><span class="mono muted" style="flex:1;font-size:12px">${c[2]}</span></div>`).join("")}
+  <div class="lab">사용 중인 그림 2</div><div class="row rp" data-open="p1" style="background:var(--bg2)"><span class="tb dark">T1</span>힌남노 조위·파고</div><div class="row rp" data-open="p2" style="background:var(--bg2);margin-top:6px"><span class="tb dark">T2</span>Hs 모델 검증</div>`:`<div class="alert warn" style="margin-top:16px">미리보기는 이 형식의 리더가 추가된 뒤 표시됩니다.</div>`}
+  <div class="row" style="margin-top:auto;padding-top:20px"><button class="btn pri" style="flex:1" data-act="newfig">이 데이터로 새 그림</button><button class="btn" data-act="replace">교체</button><button class="btn danger" data-act="del">삭제</button></div></div></div></div></div>`;
+}
+/* ---------------- 화면: 저널 프리셋 ---------------- */
+function vPresets(){
+ const n=S.presetSel,q=PRESETS[n];
+ return `<div class="app">${homeSide("presets")}<div class="main">${homeTop("저널 이름 검색",`<button class="btn pri" data-act="todo">+ 사용자 프리셋</button>`)}
+ <div class="content split" style="grid-template-columns:330px 1fr"><div class="pane" style="border-right:1px solid var(--line)"><div class="cap" style="padding:0 8px 8px">기본 제공 7</div>
+ ${Object.keys(PRESETS).map(k=>{const p=PRESETS[k];return`<div class="row rp" style="${n===k?"background:var(--bg)":""};padding:10px" data-pset="${k}"><span class="av" style="background:${n===k?"var(--ink)":"var(--bg)"};color:${n===k?"#fff":"inherit"};border-radius:9px;font-size:11px">${k.slice(0,k==="AMS"?2:1)}</span><div style="flex:1;min-width:0"><b style="font-weight:600;font-size:14px">${k}</b><div class="muted" style="font-size:11.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${p.j}</div></div><span class="pill ${p.ok?"ok":"warn"}" style="font-size:10.5px">${p.ok?"확인":"⚠ 미확인"}</span></div>`}).join("")}
+ <div class="sep"></div><div class="cap" style="padding:0 8px 8px">내 프리셋 2</div>
+ ${[["학","학위논문","A4 · 본문 폭 160 mm"],["발","학회 발표 슬라이드","16:9 · 254 × 143 mm"]].map(u=>`<div class="row rp" style="padding:10px"><span class="av" style="background:#fff;border:1px dashed var(--line3);border-radius:9px;font-size:11px">${u[0]}</span><div><b style="font-weight:600;font-size:14px">${u[1]}</b><div class="muted" style="font-size:11.5px">${u[2]}</div></div></div>`).join("")}</div>
+ <div class="pane" style="padding:28px 32px"><div class="row"><h1 class="h1">${n}</h1><span class="pill ${q.ok?"ok":"warn"}">${q.ok?`규정 확인 · ${q.date}`:"⚠ 규정 미확인 — 직접 확인 필요"}</span><span class="spacer"></span><button class="btn" data-act="todo">복제해서 수정</button><button class="btn pri" data-act="defpreset">기본 프리셋으로</button></div>
+ <p class="lead">${q.full}</p>
+ <div class="grid2" style="margin-top:20px">
+  <div class="card" style="padding:18px 20px"><b style="font-size:16px">크기</b><div style="margin-top:10px">${[["1단 폭",q.w[0]],["1.5단 폭",q.w[1]],["2단 폭",q.w[2]],["최대 높이",q.maxH]].map(r=>`<div class="kv"><span>${r[0]}</span><b class="mono">${r[1]?r[1]+" mm":"—"}</b></div>`).join("")}</div></div>
+  <div class="card" style="padding:18px 20px"><b style="font-size:16px">글꼴 · 선</b><div style="margin-top:10px">${[["권장 글꼴",q.font],["최소 글자 크기",q.min+" pt"],["최소 선 굵기",q.lw+" pt"],["패널 라벨",q.label]].map(r=>`<div class="kv"><span>${r[0]}</span><b class="mono">${r[1]}</b></div>`).join("")}</div></div>
+  <div class="card" style="padding:18px 20px"><b style="font-size:16px">해상도</b><div style="margin-top:10px">${[["선화",q.dpi[0]],["컬러·회색조",q.dpi[1]],["혼합",q.dpi[2]]].map(r=>`<div class="kv"><span>${r[0]}</span><b class="mono">${r[1]} dpi</b></div>`).join("")}</div></div>
+  <div class="card" style="padding:18px 20px"><b style="font-size:16px">형식 · 색</b><div style="margin-top:10px">${[["허용 형식",q.fmt],["권장 형식",q.rec],["색 공간",q.cs]].map(r=>`<div class="kv"><span>${r[0]}</span><b class="mono">${r[1]}</b></div>`).join("")}</div></div>
+ </div>
+ <div class="row" style="background:var(--bg2);border-radius:12px;padding:14px 16px;margin-top:16px;font-size:13.5px"><b>출처</b><span class="muted" style="flex:1">${n} Artwork / Guide for Authors — 그림 크기·해상도 항목</span><a style="text-decoration:underline;font-weight:600;cursor:pointer" data-act="todo">원문 열기</a><span class="muted">· 사용 중인 그림 4</span></div>
+ </div></div></div></div>`;
+}
+/* ---------------- 화면: 내보내기 기록 ---------------- */
+function vExports(){
+ const G=[["오늘",[["T1","힌남노 조위·파고","fig03_elsevier_2col.pdf 외 5","Elsevier · AGU · Copernicus","PDF · TIFF","190 × 120","600","완료"],["T2","Hs 모델 검증","fig05_elsevier_15col.png","Elsevier · 1.5단","PNG","140 × 70","150","경고 1"]]],["어제",[["T3","부산 극치 해일고","fig07_elsevier_1col.eps","Elsevier · 1단","EPS","90 × 68","—","완료"],["T4","최대 해일고 분포","fig02_agu_2col.pdf","AGU · 2단","PDF","190 × 150","—","실패"]]],["이번 주",[["T7","파고 분포 비교","fig08_kscoe_1col.tif","KSCOE · 1단","TIFF","80 × 60","600","완료"],["T5","테일러 다이어그램","fig06_mdpi_1col.pdf","MDPI · 1단","PDF","85 × 85","—","완료"]]]];
+ const pc={완료:"ok","경고 1":"warn",실패:"err"};
+ return `<div class="app">${homeSide("exports")}<div class="main">${homeTop("파일 이름 검색",`<span class="muted">최근 30일 · 24회</span>`)}
+ <div class="content"><div class="row"><h1 class="h1">내보내기 기록</h1><span class="spacer"></span>${["기간: <b>30일</b>","형식: <b>전체</b>","프리셋: <b>전체</b>"].map(t=>`<button class="btn sm">${t} ▾</button>`).join("")}</div>
+ <div class="row muted" style="font-size:12.5px;padding:18px 14px 4px"><span style="flex:2.2">그림</span><span style="flex:1.2">프리셋</span><span style="width:110px">형식</span><span style="width:110px">크기 (mm)</span><span style="width:70px">해상도</span><span style="width:90px">상태</span><span style="width:190px"></span></div>
+ ${G.map(([g,rs])=>`<div class="muted" style="font-size:12.5px;padding:12px 14px 6px">${g}</div>${rs.map((r,i)=>`<div class="row" style="padding:10px 14px;border-radius:12px;${i%2?"":"background:var(--bg2)"}"><div class="row" style="flex:2.2;min-width:0"><span style="width:56px;height:36px;border-radius:7px;background:${tbg(r[0])};display:flex;align-items:center;justify-content:center;flex:none">${thumb(r[0],48,24)}</span><div style="min-width:0"><b style="font-size:14px">${r[1]}</b><div class="mono muted" style="font-size:11.5px">${r[2]}</div></div></div><span style="flex:1.2;font-size:13.5px">${r[3]}</span><span class="mono" style="width:110px;font-size:12.5px">${r[4]}</span><span class="mono" style="width:110px;font-size:12.5px">${r[5]}</span><span class="mono" style="width:70px;font-size:12.5px">${r[6]}</span><span style="width:90px"><span class="pill ${pc[r[7]]}">${r[7]}</span></span><span style="width:190px" class="row"><button class="btn sm" data-act="dl">받기</button><button class="btn sm" data-act="reexp">다시 내보내기</button></span></div>`).join("")}`).join("")}
+ </div></div></div>`;
+}
+/* ---------------- 화면: 설정 ---------------- */
+function vSettings(){
+ const s=S.settings;
+ const pals=[["#111318","#3B6FE0","#E8833A","#1D9A8A","#9B59B6"],["#000000","#E69F00","#56B4E9","#009E73","#D55E00"]];
+ const tabs=["일반","그림 기본값","단위 · 시간","단축키","계정 · 저장소"];
+ const row=(t,sub,c)=>`<div class="row" style="padding:20px 0;border-top:1px solid var(--line);align-items:flex-start"><div style="width:256px"><b style="font-size:15px">${t}</b><div class="muted" style="font-size:12px;margin-top:3px">${sub}</div></div><div class="row" style="flex:1;flex-wrap:wrap">${c}</div></div>`;
+ let body;
+ if(S.setTab===1) body=`<h1 class="h1" style="font-size:24px">그림 기본값</h1><p class="lead" style="margin-bottom:20px">새 그림을 만들 때 적용됩니다. 프로젝트마다 ③·④에서 바꿀 수 있습니다.</p>
+ ${row("기본 저널 프리셋","새 그림의 크기 기준",`<select class="inp" style="width:320px;font-weight:600">${Object.keys(PRESETS).map(k=>`<option>${k} · 2단</option>`).join("")}</select>`)}
+ ${row("글꼴","그림 안 모든 글자",`<select class="inp" style="width:200px;font-weight:600"><option>Arial</option><option>Helvetica</option><option>Times New Roman</option></select><input class="inp mono" style="width:64px" value="${s.size} pt"><button class="tog ${s.kr?"on":""}" data-set="kr"></button><span>한글 라벨은 Noto Sans KR로</span>`)}
+ ${row("선 굵기","데이터 선 / 축",`<input class="inp mono" style="width:80px" value="1.0 pt"><input class="inp mono" style="width:80px" value="0.6 pt">`)}
+ ${row("시리즈 색 순서","관측은 항상 검정",pals.map((p,i)=>`<button class="row" style="gap:6px;border:1px solid ${s.palette===i?"var(--ink)":"var(--line2)"};${s.palette===i?"box-shadow:0 0 0 1px var(--ink);":""}border-radius:12px;padding:8px 10px" data-pal="${i}">${p.map(c=>`<span class="swatch" style="background:${c}"></span>`).join("")}</button>`).join("")+`<span class="muted" style="font-size:12.5px">Okabe–Ito (색각 이상 안전)</span>`)}
+ ${row("기본 컬러맵","T4 공간 분포 · T2 밀도",["cividis","viridis","RdBu"].map((c,i)=>`<button class="row chip" style="background:#fff;border:1px solid ${s.cmap===i?"var(--ink)":"var(--line2)"};${s.cmap===i?"box-shadow:0 0 0 1px var(--ink)":""}" data-scm="${i}"><span class="cmbar" style="background:${CMAPS[c]}"></span>${c}${c==="RdBu"?" (발산)":""}</button>`).join(""))}
+ ${row("패널 라벨","형식 · 굵기",["(a)","(A)","a","a)"].map((t,i)=>`<button class="chip mono ${s.lfmt===i?"on":""}" data-slf="${i}">${t}</button>`).join("")+`<span style="width:1px;height:24px;background:var(--line2);margin:0 4px"></span><button class="chip ${s.bold?"on":""}" data-sbold="1">굵게</button><button class="chip ${s.bold?"":"on"}" data-sbold="0">보통</button>`)}
+ ${row("Python 코드 스타일","⑥ 코드 내보내기",`<div class="seg" style="width:280px"><button class="on">matplotlib</button><button>+ 설정 파일 분리</button></div><span class="pill be">백엔드 필요</span>`)}`;
+ else if(S.setTab===3) body=`<h1 class="h1" style="font-size:24px">단축키</h1><div style="margin-top:20px;max-width:520px">${[["검색 · 명령 팔레트","⌘K"],["새 그림","⌘N"],["프로젝트 파일 열기","⌘O"],["프로젝트 저장","⌘S"],["빠른 저장 · PDF 600 dpi","⌘E"],["복제","⌘D"],["단축키 보기","⌘/"],["폭풍 구간 자동 감지","⌘⇧S"]].map(k=>`<div class="kv"><span>${k[0]}</span><b class="mono">${k[1]}</b></div>`).join("")}</div>`;
+ else body=`<h1 class="h1" style="font-size:24px">${tabs[S.setTab]}</h1><p class="lead">테스트 버전에서는 ‘그림 기본값’과 ‘단축키’ 탭만 구현되어 있습니다.</p>`;
+ return `<div class="app">${homeSide("settings")}<div class="main"><header class="top"><b style="font-size:17px">설정</b><span class="spacer"></span><span class="muted">변경 사항은 자동 저장됩니다</span></header>
+ <div class="content split" style="grid-template-columns:220px 1fr"><div class="pane" style="border-right:1px solid var(--line);padding:24px 16px">${tabs.map((t,i)=>`<div class="rp" style="${S.setTab===i?"background:var(--bg);font-weight:600":"color:var(--sub)"}" data-stab="${i}">${t}</div>`).join("")}</div><div class="pane" style="padding:28px 40px">${body}</div></div></div></div>`;
+}
+/* ---------------- 화면: 메시지 8종 (참고용) ---------------- */
+function vMessages(){
+ const M=[["M01","오류","① 데이터 · 열 연결 인라인","필수 열 누락","‘시리즈 구분’ 열이 연결되지 않았습니다.","열 연결","템플릿 필수 열 중 미연결 항목 있음"],["M02","오류","① 데이터 · 읽기 설정","시간 해석 실패","datetime 41개 행을 읽지 못했습니다 (예: 2022/9/5 24:00).","형식 지정","파싱 실패 행 > 0"],["M03","경고","① 데이터 · 열별 단위","단위 불일치 의심","eta 최댓값 142 — cm로 추정됩니다.","m로 변환","값 범위가 선언 단위의 통상 범위를 벗어남"],["M04","경고","② 미리보기 · 자동 점검","결측 비율 높음","ADCIRC 결측 12.4%. 보간 구간은 점선으로 표시됩니다.","처리 변경","시리즈별 결측 > 10%"],["M05","경고","③ T3 · 미리보기 상단","자료 부족","포항 연최대치 14년. GEV는 20년 이상을 권장합니다.","Gumbel로","표본 < 20 (GEV) · < 10 (Gumbel)"],["M06","경고","③ T4 · 컬러맵","jet 컬러맵 접근성","색각 이상자가 구분하기 어렵고 명도가 왜곡됩니다.","cividis로","jet · rainbow 선택 시"],["M07","오류","④ 전역 설정 · 규격 점검","저널 규격 초과","높이 260 mm가 Elsevier 최대 240 mm를 넘습니다.","최대로 맞춤","폭·높이 > 프리셋 최댓값"],["M08","경고","⑥ 내보내기","해상도 부족","PNG 150 dpi는 Elsevier 최소 300 dpi 미만입니다.","600 dpi로","선택 dpi < 프리셋 최소"]];
+ return `<div class="app">${homeSide("")}<div class="main">${homeTop()}<div class="content" style="background:var(--bg)"><h1 class="h1">오류·경고 메시지 8종</h1><p class="lead">문구 · 표시 위치 · 조건 · 해결 버튼 (개발 참고용 화면)</p>
+ <div class="grid2" style="margin-top:20px">${M.map(m=>{const e=m[1]==="오류";return`<div class="card" style="padding:18px;border:0"><div class="row" style="font-size:12px"><span class="mono muted">${m[0]}</span><span class="pill ${e?"err":"warn"}">${m[1]}</span><span class="muted">${m[2]}</span></div><div class="alert ${e?"err":"warn"}" style="margin:12px 0"><span class="ic ${e?"err":"warn"}">!</span><span><b>${m[3]}</b> — ${m[4]}</span><a data-act="toastfix">${m[5]}</a></div><small class="muted">조건: ${m[6]}</small></div>`}).join("")}</div></div></div></div>`;
+}
+
+/* ---------------- 오버레이 ---------------- */
+function ovNewFig(){
+ const o=S.nf||(S.nf={name:"목포 해일고 시계열",folder:"2026 태풍 힌남노",tpl:"T1",src:1,preset:"Elsevier",w:2});
+ return `<div class="ov" data-ovbg><div class="modal" style="width:780px"><button class="x" data-act="close">×</button><b style="font-size:24px">새 그림</b>
+ <div class="grid2" style="grid-template-columns:1.4fr 1fr;margin-top:18px"><div><div class="lab" style="margin-top:0">이름</div><input class="inp" id="nfname" style="height:44px;border-color:var(--ink)" value="${esc(o.name)}"></div><div><div class="lab" style="margin-top:0">폴더</div><select class="inp" style="height:44px"><option>2026 태풍 힌남노</option><option>학위논문 3장</option><option>NHESS 리비전</option></select></div></div>
+ <div class="lab">템플릿</div><div class="grid4" style="gap:8px">${TPL.map(t=>`<button class="row" style="border:1px solid ${o.tpl===t.id?"var(--ink)":"var(--line)"};${o.tpl===t.id?"box-shadow:0 0 0 1px var(--ink);":""}border-radius:12px;padding:8px;gap:10px;text-align:left" data-nftpl="${t.id}"><span style="width:50px;height:34px;border-radius:7px;background:${tbg(t.id)};display:flex;align-items:center;justify-content:center;flex:none">${thumb(t.id,44,22)}</span><span><small class="muted" style="font-size:10.5px">${t.id}</small><b style="display:block;font-size:12.5px;font-weight:600">${t.name}</b></span></button>`).join("")}</div>
+ <div class="grid2" style="margin-top:4px"><div><div class="lab">데이터</div><div class="seg">${["새 파일","데이터셋","샘플"].map((t,i)=>`<button class="${o.src===i?"on":""}" data-nfsrc="${i}">${t}</button>`).join("")}</div>${o.src===1?`<select class="inp mono" style="margin-top:8px;height:40px">${DS.map(d=>`<option>${d[0]}</option>`).join("")}</select>`:o.src===0?`<div class="muted" style="margin-top:10px;font-size:12.5px">만든 뒤 ① 데이터 단계에서 파일을 올립니다.</div>`:`<div class="muted" style="margin-top:10px;font-size:12.5px">${o.tpl} 샘플 데이터(태풍 힌남노)로 시작합니다.</div>`}</div>
+ <div><div class="lab">저널 · 폭</div><select class="inp" style="height:40px;font-weight:600" id="nfpreset">${Object.keys(PRESETS).map(k=>`<option ${k===o.preset?"selected":""}>${k}</option>`).join("")}</select><div class="seg" style="margin-top:8px">${["1단","1.5단","2단"].map((t,i)=>`<button class="${o.w===i?"on":""}" data-nfw="${i}">${t}</button>`).join("")}</div></div></div>
+ <div class="row" style="border-top:1px solid var(--line);margin-top:22px;padding-top:16px"><small class="muted" style="flex:1">만들면 ① 데이터 단계의 열 연결로 바로 이동합니다</small><button class="btn" data-act="close">취소</button><button class="btn pri" data-act="create">만들기</button></div></div></div>`;
+}
+const CMD=[["옵션","⚙","폭풍 강조 구간","T1 시계열 · 그림 옵션",{proj:"p1",step:3}],["옵션","⚙","폭풍 구간 색","T1 시계열 · 그림 옵션",{proj:"p1",step:3}],["옵션","⚙","신뢰구간","T3 재현기간 · 그림 옵션",{proj:"p3",step:3}],["옵션","⚙","±오차선","T2 산점도 · 그림 옵션",{proj:"p2",step:3}],["옵션","⚙","패널 라벨","전역 설정",{proj:"p1",step:4}],["옵션","⚙","해상도 dpi","내보내기",{proj:"p1",step:6}],["열","#","storm_flag","busan_hinnamnor_2022.csv",{proj:"p1",step:1}],["열","#","eta","busan_hinnamnor_2022.csv",{proj:"p1",step:1}],["그림","T1","힌남노 폭풍해일 시계열","2026 태풍 힌남노 · 2시간 전",{proj:"p1",step:3}],["그림","T3","폭풍해일 극치 분석","학위논문 3장 · 1주 전",{proj:"p3",step:3}],["그림","T2","Hs 모델 검증 산점도","학위논문 3장 · 어제",{proj:"p2",step:3}],["명령","⌘","폭풍 구간 자동 감지 (Hs > 3 m)","⌘⇧S",{toast:"폭풍 구간 09-05 18:00 → 09-06 12:00 감지"}],["명령","⌘","새 그림","⌘N",{act:"newfig"}],["명령","⌘","빠른 저장 · PDF 600 dpi","⌘E",{toast:"fig03_elsevier_2col.pdf 저장했습니다"}],["명령","⌘","메시지 8종 보기","개발 참고",{route:"messages"}]];
+function cmdList(){const q=S.cmd.trim().replace(/\|/g,"");return CMD.filter(c=>!q||(c[2]+c[3]).includes(q)||(q==="폭풍"&&/폭풍|storm/.test(c[2])))}
+function ovCmd(){
+ const L=cmdList();S.cmdIdx=Math.min(S.cmdIdx||0,Math.max(0,L.length-1));let last="";
+ return `<div class="ov" data-ovbg style="align-items:flex-start;padding-top:12vh"><div class="modal" style="width:680px;padding:0;overflow:hidden"><div class="row" style="padding:16px 20px;border-bottom:1px solid var(--line)">${SEARCH_IC}<input id="cmdin" style="border:0;outline:0;flex:1;font-size:17px" value="${esc(S.cmd)}" placeholder="옵션 · 열 · 그림 · 명령 검색"><span class="tag" style="border:1px solid var(--line2);background:#fff">esc</span></div>
+ <div style="max-height:460px;overflow:auto;padding:6px 10px" id="cmdlist">${L.map((c,i)=>{const h=c[0]!==last?`<div class="cap" style="padding:14px 12px 6px">${c[0]}</div>`:"";last=c[0];return h+`<div class="row rp" style="padding:10px 12px;${i===S.cmdIdx?"background:var(--bg)":""}" data-cmd="${CMD.indexOf(c)}"><span class="${c[1].startsWith("T")?"tb "+c[1]:"tb"}" style="${c[1].startsWith("T")?"":i===S.cmdIdx?"background:var(--ink);color:#fff":"background:var(--bg)"};width:28px;height:28px;border-radius:8px">${c[1]}</span><span style="flex:1;font-weight:500">${c[2]}</span><small class="muted">${c[3]}</small></div>`}).join("")||`<div class="muted" style="padding:30px;text-align:center">결과 없음</div>`}</div>
+ <div class="row muted" style="padding:10px 20px;border-top:1px solid var(--line);font-size:11.5px;gap:18px"><span>↑↓ 이동</span><span>↵ 열기</span><span>⌘↵ 새 탭</span><span class="spacer"></span><span>검색 범위: 이 프로젝트 + 내 그림</span></div></div></div>`;
+}
+const FORMULAS={SMB:"Hs = 0.283 * U10**2 / g * tanh(0.0125 * (g * F / U10**2)**0.42)",JONSWAP:"Hs = 0.0016 * U10 * sqrt(F / g) * sqrt(g)",Wilson:"Hs = 0.30 * U10**2 / g * (1 - (1 + 0.004 * sqrt(g * F / U10**2))**-2)"};
+function hl(f){return esc(f).replace(/\b(sqrt|tanh|log|exp|pow|min|max)\b/g,'<span style="color:#5EC9B5">$1</span>').replace(/\b(\d+\.?\d*)\b/g,'<span style="color:#F2B33D">$1</span>').replace(/\b(U10|F|g)\b/g,'<span style="color:#8EBEF5">$1</span>')}
+function checkFormula(f){
+ const rhs=f.split("=").slice(1).join("=");if(!rhs.trim())return{ok:false,msg:"‘=’ 오른쪽 식이 비어 있습니다"};
+ const ids=(rhs.match(/[A-Za-z_]\w*/g)||[]);const allowed=["sqrt","log","exp","tanh","pow","min","max","pi","U10","F","g"];
+ const bad=ids.filter(x=>!allowed.includes(x));if(bad.length)return{ok:false,msg:`허용되지 않은 이름: ${[...new Set(bad)].join(", ")}`};
+ let o=0;for(const c of rhs){if(c==="(")o++;if(c===")")o--;if(o<0)break}if(o!==0)return{ok:false,msg:"괄호 짝이 맞지 않습니다"};
+ try{const fn=new Function("U10","F","g","sqrt","log","exp","tanh","pow","min","max","pi",`return (${rhs.replace(/\*\*/g,"**")});`);
+  const M=Math;const rows=[[12.4,48000],[18.9,48000],[25.2,52000]].map(([u,F])=>[u,F,fn(u,F,9.81,M.sqrt,M.log,M.exp,M.tanh,M.pow,M.min,M.max,M.PI)]);
+  if(rows.some(r=>!isFinite(r[2])))return{ok:false,msg:"계산 결과가 유한하지 않습니다"};
+  return{ok:true,rows,n:[...new Set(ids.filter(x=>["U10","F","g"].includes(x)))].length};}catch(e){return{ok:false,msg:"수식 해석 실패 — "+e.message}}
+}
+function ovFormula(){
+ const f=S.formulaText||(S.formulaText=FORMULAS.SMB);const c=checkFormula(f);
+ return `<div class="ov" data-ovbg><div class="modal" style="width:860px"><button class="x" data-act="close">×</button><div class="row"><b style="font-size:24px">경험식 입력</b><span class="pill be" style="font-size:11px">안전한 수식 해석 — 백엔드 필요</span></div>
+ <div class="row" style="margin-top:18px;gap:6px"><small class="muted">예시</small>${[["SMB","SMB"],["JONSWAP","JONSWAP"],["Wilson","Wilson (1965)"],["custom","직접 입력"]].map(([k,t])=>`<button class="chip ${S.formula===k?"on":""}" data-fx="${k}">${t}</button>`).join("")}</div>
+ <div style="background:var(--ink);border-radius:16px;padding:18px 20px;margin-top:14px;position:relative"><div class="mono" id="fxhl" style="font-size:18px;color:#E3E5EA;white-space:pre-wrap;word-break:break-all;pointer-events:none">${hl(f)}</div><textarea id="fxin" spellcheck="false" class="mono" style="position:absolute;inset:18px 20px;width:calc(100% - 40px);height:calc(100% - 36px);background:transparent;color:transparent;caret-color:#fff;border:0;outline:0;resize:none;font-size:18px;padding:0;line-height:inherit">${esc(f)}</textarea></div>
+ <div class="grid2" style="margin-top:20px;gap:20px"><div><div class="lab" style="margin-top:0">변수 연결</div>${[["U10","열","u10 (m/s)"],["F","열","fetch (m)"],["g","상수","9.81 m/s²"],["Hs","결과 · 비교 대상","obs_hs (m)"]].map(v=>`<div class="field"><b class="mono" style="color:${v[0]==="Hs"?"var(--ink)":v[0]==="g"?"#8E44AD":"var(--blue)"};width:50px">${v[0]}</b><span style="flex:1">${v[1]}</span><span class="sel">${v[2]}${v[1]==="상수"?"":" ▾"}</span></div>`).join("")}</div>
+ <div><div class="lab" style="margin-top:0">검증</div><div id="fxchk">${fxCheckHtml(c)}</div></div></div>
+ <div class="row" style="border-top:1px solid var(--line);margin-top:18px;padding-top:16px"><small class="muted" style="flex:1">허용 함수 외의 코드는 실행하지 않습니다</small><button class="btn" data-act="close">취소</button><button class="btn pri" data-act="applyfx">그림에 적용</button></div></div></div>`;
+}
+function fxCheckHtml(c){return c.ok?`<div class="alert ok"><span class="ic ok">${CHECK}</span><b>해석 성공 · 변수 ${c.n} · 단위 m</b></div><table class="mono" style="font-size:13px;margin-top:8px;border:1px solid var(--line);border-radius:12px;overflow:hidden"><tr style="background:var(--bg2);color:var(--mut)"><td style="padding:8px 12px">u10</td><td>fetch</td><td>Hs 계산</td></tr>${c.rows.map(r=>`<tr style="border-top:1px solid var(--line)"><td style="padding:8px 12px">${r[0]}</td><td>${r[1].toLocaleString()}</td><td><b>${r[2].toFixed(2)}</b></td></tr>`).join("")}</table><div class="row" style="gap:4px;margin-top:8px;flex-wrap:wrap"><small class="muted">허용</small>${["sqrt","log","exp","tanh","pow","min","max","pi"].map(x=>`<span class="tag">${x}</span>`).join("")}</div>`:`<div class="alert err"><span class="ic err">!</span><span><b>해석 실패</b> — ${esc(c.msg)}</span></div>`}
+
+/* ---------------- 렌더 ---------------- */
+function render(){
+ const views={start:vStart,home:vHome,figures:vFigures,templates:vTemplates,datasets:vDatasets,presets:vPresets,exports:vExports,settings:vSettings,project:vProject,messages:vMessages};
+ let h=(views[S.route]||vHome)();
+ if(S.overlay==="newfig")h+=ovNewFig();
+ if(S.overlay==="cmd")h+=ovCmd();
+ if(S.overlay==="formula")h+=ovFormula();
+ h+=devNav();
+ $("#root").innerHTML=h;
+ if(S.menu)showMenu(S.menu);
+ bindAfter();
+ const hash=S.route==="project"?`#project/${S.proj}/${S.step}`:"#"+S.route;if(location.hash!==hash)history.replaceState(null,"",hash);
+}
+function devNav(){
+ const L=[["start","00d 시작 화면"],["home","00e 홈"],["figures","01 내 그림"],["templates","02 템플릿 선택"],["p1/1u","03 ① 파일 올리기"],["p1/1","04 ① 열 연결"],["p1/2","05 ② 미리보기"],["p1/3","06 ③ T1 시계열"],["p2/3","07 ③ T2 산점도"],["p3/3c","00c 로딩 → 08 ③ T3"],["p8/3","21 T8 경험식"],["p1/4","10 ④ 전역 설정"],["p1/5","11 ⑤ 결과 표"],["p1/6","12 ⑥ 내보내기"],["messages","13 메시지 8종"],["datasets","14 데이터셋"],["presets","15 저널 프리셋"],["exports","16 내보내기 기록"],["settings","17 설정"],["@newfig","18 새 그림 모달"],["@cmd","19 ⌘K 팔레트"]];
+ return `<div class="devnav"><button data-act="devnav">화면 목록 ▴</button>${S.devOpen?`<div class="menu">${L.map(l=>`<div class="it" data-dev="${l[0]}">${l[1]}</div>`).join("")}</div>`:""}</div>`;
+}
+function toast(msg,link,spin){
+ const t=document.createElement("div");t.className="toast";
+ t.innerHTML=(spin?'<span class="spin"></span>':`<span class="ic ok">${CHECK}</span>`)+`<span>${msg}</span>`+(link?`<a>${link}</a>`:"");
+ $("#toasts").appendChild(t);setTimeout(()=>t.remove(),spin?1200:3200);
+}
+function showMenu(m){
+ const old=$("#popmenu");if(old)old.remove();
+ const el=document.createElement("div");el.className="menu";el.id="popmenu";
+ el.style.left=m.x+"px";el.style.top=m.y+"px";
+ el.innerHTML=m.html;document.body.appendChild(el);
+ const r=el.getBoundingClientRect();if(r.bottom>innerHeight-10)el.style.top=(m.y-r.height-50)+"px";if(r.right>innerWidth-10)el.style.left=(innerWidth-r.width-14)+"px";
+}
+function openMenu(target,html){const r=target.getBoundingClientRect();S.menu={x:r.left,y:r.bottom+6,html};render()}
+function openProject(id,step){
+ S.route="project";S.proj=id;S.step=step||(id==="p1"&&!S.uploaded?1:3);
+ if(id==="p1"&&S.step>1){S.uploaded=true;S.mapSeries=true;S.unitFix=true}
+ if(S.step===3&&id==="p3"&&!S.t3done){compute()}
+ S.g.rows=S.projects[id].tpl==="T1"?3:1;S.g.cols=S.projects[id].tpl==="T2"?2:1;
+ render();
+}
+function compute(){S.computing=1;S.t3done=true;let k=1;const tick=()=>{k++;if(k>4){S.computing=0;render();toast("미리보기를 갱신했습니다");return}S.computing=k;render();setTimeout(tick,650)};setTimeout(tick,650)}
+function rerenderPaper(){const p=$("#paper");if(!p)return render();const t=P().tpl;p.innerHTML={T1:()=>fig_T1(S.t1),T2:()=>fig_T2(S.t2),T3:()=>fig_T3(S.t3),T8:fig_T8}[t]()}
+
+function bindAfter(){
+ const drop=$("#drop");
+ if(drop){["dragenter","dragover"].forEach(e=>drop.addEventListener(e,ev=>{ev.preventDefault();drop.classList.add("hover")}));["dragleave","drop"].forEach(e=>drop.addEventListener(e,ev=>{ev.preventDefault();drop.classList.remove("hover")}));
+  drop.addEventListener("drop",ev=>{const f=ev.dataTransfer.files;loaded(f&&f[0]?f[0].name:null)});}
+ const fi=$("#file");if(fi)fi.onchange=()=>loaded(fi.files[0]&&fi.files[0].name);
+ const ci=$("#cmdin");if(ci){ci.focus();ci.setSelectionRange(ci.value.length,ci.value.length);ci.oninput=()=>{S.cmd=ci.value;S.cmdIdx=0;const pos=ci.selectionStart;render();const n=$("#cmdin");n.setSelectionRange(pos,pos)}}
+ const fx=$("#fxin");if(fx){fx.oninput=()=>{S.formulaText=fx.value;S.formula="custom";$("#fxhl").innerHTML=hl(fx.value)+" ";$("#fxchk").innerHTML=fxCheckHtml(checkFormula(fx.value));document.querySelectorAll("[data-fx]").forEach(b=>b.classList.toggle("on",b.dataset.fx==="custom"))}}
+ document.querySelectorAll("[data-t1lab]").forEach(i=>i.oninput=()=>{S.t1.labels[+i.dataset.t1lab]=i.value;rerenderPaper()});
+ const hin=$("#hin");if(hin)hin.onchange=()=>{const v=parseInt(hin.value);if(v>0){P().h=v;render()}};
+ const nf=$("#nfname");if(nf)nf.oninput=()=>S.nf.name=nf.value;
+ const np=$("#nfpreset");if(np)np.onchange=()=>S.nf.preset=np.value;
+}
+function loaded(name){
+ toast(`${name||"busan_hinnamnor_2022.csv"} 읽는 중…`,null,true);
+ setTimeout(()=>{S.uploaded=true;S.projects.p1.file="busan_2022.csv";render();toast("8,641행 · 6열을 읽었습니다")},900);
+}
+
+/* ---------------- 이벤트 ---------------- */
+document.addEventListener("click",e=>{
+ const pm=$("#popmenu");
+ const t=e.target.closest("[data-go],[data-open],[data-act],[data-step],[data-dev],[data-newtpl],[data-sample],[data-tplf],[data-wide],[data-tz],[data-gap],[data-t1tab],[data-t1],[data-metric],[data-err],[data-t2],[data-dens],[data-dist],[data-t3],[data-ci],[data-rp],[data-preset],[data-width],[data-hmode],[data-rc],[data-share],[data-lpos],[data-lfmt],[data-resby],[data-fmt],[data-dpi],[data-color],[data-xp],[data-ds],[data-pset],[data-stab],[data-pal],[data-scm],[data-slf],[data-sbold],[data-set],[data-nftpl],[data-nfsrc],[data-nfw],[data-cmd],[data-fx],[data-ovbg],[data-mi]");
+ if(pm&&!(t&&t.dataset.mi!==undefined)){pm.remove();if(S.menu){S.menu=null}}
+ if(!t)return;const d=t.dataset;
+ if(d.ovbg!==undefined){if(e.target===t){S.overlay=null;render()}return}
+ if(d.go){S.route=d.go;S.overlay=null;render();return}
+ if(d.open){S.overlay=null;openProject(d.open,d.st?+d.st:undefined);return}
+ if(d.step){const n=+d.step;S.step=n;render();return}
+ if(d.dev){S.devOpen=false;S.overlay=null;const v=d.dev;
+  if(v.startsWith("@")){if(S.route==="start")S.route="home";S.overlay=v.slice(1);if(v==="@cmd"){S.cmd="폭풍";S.cmdIdx=0}render();return}
+  if(v.includes("/")){const[p,st]=v.split("/");if(st==="1u")S.uploaded=false;if(st==="1"){S.uploaded=true;S.mapSeries=false;S.unitFix=false}if(st==="3c")S.t3done=false;openProject(p,parseInt(st));return}
+  S.route=v;render();return}
+ if(d.newtpl){S.nf=null;S.overlay="newfig";render();S.nf.tpl=d.newtpl;render();return}
+ if(d.sample){const m={T1:"p1",T2:"p2",T3:"p3",T8:"p8"}[d.sample];if(m){S.uploaded=true;openProject(m,3)}else toast(`${d.sample} 샘플은 테스트 버전에서 미구현 — 옵션 패널은 ‘화면 목록’ 참고`);return}
+ if(d.tplf){S.tplFilter=d.tplf;render();return}
+ if(d.wide!==undefined){S.wide=d.wide==="1";if(S.wide){S.mapSeries=true}render();return}
+ if(d.tz){S.tz=d.tz;render();return}
+ if(d.gap!==undefined){S.gap=+d.gap;render();return}
+ if(d.t1tab!==undefined){S.t1.tab=+d.t1tab;render();return}
+ if(d.t1){S.t1[d.t1]=!S.t1[d.t1];render();return}
+ if(d.metric){const m=S.t2.metrics;m.has(d.metric)?m.delete(d.metric):m.add(d.metric);render();return}
+ if(d.err!==undefined){S.t2.err=+d.err;render();return}
+ if(d.t2){S.t2[d.t2]=!S.t2[d.t2];render();return}
+ if(d.dens!==undefined){S.t2.dens=+d.dens;render();return}
+ if(d.dist){S.t3.dist=d.dist;render();return}
+ if(d.t3){S.t3[d.t3]=!S.t3[d.t3];render();return}
+ if(d.ci!==undefined){S.t3.ci=+d.ci;render();return}
+ if(d.rp){const r=+d.rp,s=S.t3.rp;s.has(r)?s.delete(r):s.add(r);render();return}
+ if(d.preset){P().preset=d.preset;if(!PRESETS[d.preset].w[P().width]&&P().width!==3)P().width=2;render();return}
+ if(d.width!==undefined){const i=+d.width;if(i<3&&!PRESETS[P().preset].w[i]){toast(`${P().preset}에는 1.5단 규격이 없습니다`);return}P().width=i;render();return}
+ if(d.hmode!==undefined){S.g.hmode=+d.hmode;render();return}
+ if(d.rc){S.g[d.rc]=Math.max(1,Math.min(4,S.g[d.rc]+ +d.d));render();return}
+ if(d.share!==undefined){S.g.share=+d.share;render();return}
+ if(d.lpos!==undefined){S.g.lpos=+d.lpos;render();return}
+ if(d.lfmt!==undefined){S.g.lfmt=+d.lfmt;render();return}
+ if(d.resby!==undefined){S.res.by=+d.resby;render();return}
+ if(d.fmt){const f=S.exp.fmt;f.has(d.fmt)?f.delete(d.fmt):f.add(d.fmt);render();return}
+ if(d.dpi!==undefined){S.exp.dpi=+d.dpi;render();return}
+ if(d.color!==undefined){S.exp.color=+d.color;render();return}
+ if(d.xp){const s=S.exp.presets;s.has(d.xp)?s.delete(d.xp):s.add(d.xp);render();return}
+ if(d.ds!==undefined){S.dsSel=Math.max(0,+d.ds);render();return}
+ if(d.pset){S.presetSel=d.pset;render();return}
+ if(d.stab!==undefined){S.setTab=+d.stab;render();return}
+ if(d.pal!==undefined){S.settings.palette=+d.pal;render();return}
+ if(d.scm!==undefined){S.settings.cmap=+d.scm;render();return}
+ if(d.slf!==undefined){S.settings.lfmt=+d.slf;render();return}
+ if(d.sbold!==undefined){S.settings.bold=d.sbold==="1";render();return}
+ if(d.set){S.settings[d.set]=!S.settings[d.set];render();return}
+ if(d.nftpl){S.nf.tpl=d.nftpl;render();return}
+ if(d.nfsrc!==undefined){S.nf.src=+d.nfsrc;render();return}
+ if(d.nfw!==undefined){S.nf.w=+d.nfw;render();return}
+ if(d.cmd!==undefined){runCmd(CMD[+d.cmd]);return}
+ if(d.fx){S.formula=d.fx;S.formulaText=d.fx==="custom"?"Hs = ":FORMULAS[d.fx];render();return}
+ if(d.mi!==undefined){pm&&pm.remove();S.menu=null;menuAction(d.mi);return}
+ if(d.act)act(d.act,t);
+});
+function runCmd(c){const a=c[4];S.overlay=null;if(a.proj){S.uploaded=true;openProject(a.proj,a.step);if(c[2]==="폭풍 강조 구간"||c[2]==="폭풍 구간 색")setTimeout(()=>{const s=document.querySelector('.inp.mono');s&&(s.focus(),s.style.boxShadow="0 0 0 3px #CFE0FB")},50)}else if(a.toast){render();toast(a.toast)}else if(a.act)act(a.act);else if(a.route){S.route=a.route;render()}}
+function menuAction(k){
+ const [kind,v]=k.split(":");
+ if(kind==="cmap"){S.t2.cmap=v;render();if(v==="jet")toast("jet은 접근성 경고 대상입니다");return}
+ if(kind==="station"){S.t3.station=v;render();return}
+ if(kind==="pp"){S.t3.pp=v;render();return}
+ if(kind==="series"){S.mapSeries=true;render();toast("source 열을 ‘시리즈 구분’으로 연결했습니다");return}
+ if(kind==="user"){if(v==="settings"){S.route="settings";S.setTab=1}if(v==="keys"){S.route="settings";S.setTab=3}if(v==="logout"){S.route="start"}render();return}
+ if(kind==="card"){if(v==="open")openProject("p1");else if(v==="del")toast("그림을 휴지통으로 옮겼습니다","실행 취소");else if(v==="code"){toast("fig_code.py를 만들었습니다")}else toast(`‘${v}’ — 테스트 버전에서는 동작만 표시합니다`);return}
+ if(kind==="exp"){if(v==="quick")toast("fig03_elsevier_2col.pdf (600 dpi) 저장했습니다","폴더 열기");if(v==="pick"){S.step=6;render()}if(v==="proj")toast("busan_timeseries.fsproj 저장했습니다");return}
+}
+function act(a,t){
+ const P_=P();
+ switch(a){
+ case"next":if(S.route!=="project")return;
+  if(S.step===1&&!S.uploaded&&S.proj==="p1"){toast("먼저 데이터를 올려 주세요");return}
+  if(S.step===1&&S.proj==="p1"&&!S.mapSeries&&!S.wide){toast("필수 열 ‘시리즈 구분’을 연결해야 다음 단계로 갈 수 있습니다");return}
+  if(S.step===1&&S.proj==="p1"&&!S.unitFix){S.unitFix=true;toast("eta를 cm → m로 변환했습니다","실행 취소")}
+  if(S.step===6){act("zip");return}
+  S.step++;if(S.step===3&&S.proj==="p3"&&!S.t3done)compute();render();break;
+ case"prev":if(S.step>1){S.step--;render()}break;
+ case"newfig":S.nf=null;S.overlay="newfig";if(S.route==="start")S.route="figures";render();break;
+ case"close":S.overlay=null;render();break;
+ case"create":{const o=S.nf;S.overlay=null;const id="p"+Date.now();S.projects[id]={tpl:o.tpl,short:o.name.slice(0,12),name:o.name,folder:"2026 태풍 힌남노",file:o.src===0?"파일 없음":"busan_2022.csv",preset:o.preset,width:o.w,h:120};
+  if(!["T1","T2","T3","T8"].includes(o.tpl)){toast(`${o.tpl} 옵션 화면은 테스트 버전에서 T1–T3·T8만 구현했습니다`);S.projects[id].tpl="T1"}
+  S.route="project";S.proj=id;S.step=1;S.uploaded=o.src!==0;S.mapSeries=false;render();toast(`‘${o.name}’을 만들었습니다`);break;}
+ case"cmd":S.overlay="cmd";S.cmdIdx=0;render();break;
+ case"formula":S.overlay="formula";render();break;
+ case"applyfx":{const c=checkFormula(S.formulaText);if(!c.ok){toast("수식 오류를 먼저 고쳐 주세요");return}S.overlay=null;render();toast("경험식을 그림에 적용했습니다");break;}
+ case"useds":loaded("busan_hinnamnor_2022.csv");break;
+ case"samplecsv":toast("sample_T1_timeseries.csv를 받았습니다");break;
+ case"mapseries":openMenu(t,`<div class="cap">busan_hinnamnor_2022.csv</div>${[["source","문자 · obs, swan…"],["station","문자 · BUSAN"],["eta","실수 · 형식 불일치"],["hs","실수 · 형식 불일치"]].map((c,i)=>`<div class="it" ${i<2?`data-mi="series:${c[0]}"`:'style="opacity:.5"'}><b class="mono" style="font-weight:${i<2?600:400}">${c[0]}</b><small>${c[1]}</small></div>`).join("")}<hr><div class="it" data-mi="series:wide">넓은 형식으로 보기 (열 = 시리즈)</div>`);break;
+ case"series":openMenu(t,["source","station"].map(c=>`<div class="it" data-mi="series:${c}"><b class="mono">${c}</b></div>`).join(""));break;
+ case"unit":S.unitFix=!S.unitFix;render();toast(S.unitFix?"eta를 cm → m로 변환했습니다":"eta 단위를 원래대로 되돌렸습니다","실행 취소");break;
+ case"cmapmenu":openMenu(t,`<div class="cap">순차 · 권장</div>${["cividis","viridis","plasma"].map(c=>`<div class="it" data-mi="cmap:${c}"><span class="row" style="gap:10px"><span class="cmbar" style="background:${CMAPS[c]}"></span>${c}</span></div>`).join("")}<div class="cap">발산</div><div class="it" data-mi="cmap:RdBu"><span class="row" style="gap:10px"><span class="cmbar" style="background:${CMAPS.RdBu}"></span>RdBu</span></div><div class="cap">접근성 경고</div><div class="it" style="background:var(--warn-bg)" data-mi="cmap:jet"><span class="row" style="gap:10px"><span class="cmbar" style="background:${CMAPS.jet}"></span>jet</span><b style="color:var(--warn)">!</b></div>`);break;
+ case"cividis":S.t2.cmap="cividis";render();break;
+ case"station":openMenu(t,["부산","인천","목포","포항"].map(s=>`<div class="it" data-mi="station:${s}">${s}<small>${{부산:"42년",인천:"38년",목포:"35년",포항:"14년 ⚠"}[s]}</small></div>`).join(""));break;
+ case"pp":openMenu(t,["Weibull","Gringorten","Cunnane"].map(s=>`<div class="it" data-mi="pp:${s}">${s}</div>`).join(""));break;
+ case"gumbel":S.t3.dist="Gumbel";render();toast("포항은 Gumbel로 적합합니다");break;
+ case"labels":S.g.labels=!S.g.labels;render();break;
+ case"fitmax":P_.h=PRESETS[P_.preset].maxH;render();break;
+ case"csv":toast("validation_metrics.csv를 받았습니다");break;
+ case"latex":navigator.clipboard&&navigator.clipboard.writeText("\\begin{tabular}{lrrrr}\n Station & Bias & RMSE & R & N\\\\ \\hline\n Busan SWAN & 0.04 & 0.21 & 0.94 & 8641\\\\\n\\end{tabular}").catch(()=>{});toast("LaTeX 표를 클립보드에 복사했습니다");break;
+ case"zip":if(!countFiles()){toast("형식과 프리셋을 하나 이상 고르세요");return}toast(`파일 ${countFiles()}개를 저장했습니다`,"폴더 열기");break;
+ case"saveproj":toast("busan_timeseries.fsproj 저장했습니다");break;
+ case"code":toast("fig03.py (coastfig) 를 내보냈습니다");break;
+ case"usermenu":openMenu(t,`<div class="row" style="padding:10px 12px;gap:12px"><div class="av">김</div><div><b>김해안</b><div class="muted" style="font-size:12px">해양공학과 · 연구실</div></div></div><hr><div class="it" data-mi="user:settings">설정</div><div class="it" data-mi="user:keys">단축키<small>⌘/</small></div><div class="it">언어 · 시간대<small>한국어 · KST</small></div><div class="it">도움말 · 템플릿 가이드</div><hr><div class="it" style="color:var(--mut)" data-mi="user:logout">로그아웃</div>`);break;
+ case"cardmenu":openMenu(t,`<div class="it" data-mi="card:open">열기</div><div class="it" data-mi="card:복제">복제<small>⌘D</small></div><div class="it" data-mi="card:이름 바꾸기">이름 바꾸기</div><div class="it" data-mi="card:폴더로 이동">폴더로 이동<small>›</small></div><div class="it" data-mi="card:다른 저널 크기로 복제">다른 저널 크기로 복제</div><div class="it" data-mi="card:code">Python 코드 받기</div><hr><div class="it" style="color:var(--err)" data-mi="card:del">삭제</div>`);break;
+ case"addfile":case"replace":toast("파일 선택 창 (테스트 버전에서는 생략)");break;
+ case"changetpl":S.route="templates";render();break;
+ case"openfile":toast("프로젝트 파일 열기 (테스트 버전에서는 생략)");break;
+ case"sample":S.uploaded=true;openProject("p1",3);break;
+ case"devnav":S.devOpen=!S.devOpen;render();break;
+ case"dl":toast("파일을 받았습니다");break;
+ case"reexp":toast("같은 설정으로 다시 내보냈습니다","폴더 열기");break;
+ case"upload":S.route="project";S.proj="p1";S.step=1;S.uploaded=false;render();break;
+ case"del":toast("데이터셋을 삭제했습니다","실행 취소");break;
+ case"defpreset":toast(`${S.presetSel}을 기본 프리셋으로 지정했습니다`);break;
+ case"toastfix":toast("해결 버튼 동작 (예시)");break;
+ default:toast("테스트 버전에서는 아직 연결되지 않은 기능입니다");
+ }
+}
+document.addEventListener("keydown",e=>{
+ if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==="k"){e.preventDefault();S.overlay=S.overlay==="cmd"?null:"cmd";S.cmdIdx=0;if(S.route==="start")S.route="home";render();return}
+ if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==="n"){e.preventDefault();act("newfig");return}
+ if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==="e"&&S.route==="project"){e.preventDefault();menuAction("exp:quick");return}
+ if(e.key==="Escape"){if($("#popmenu")){$("#popmenu").remove();S.menu=null;return}if(S.overlay){S.overlay=null;render()}return}
+ if(S.overlay==="cmd"){const L=cmdList();if(e.key==="ArrowDown"){e.preventDefault();S.cmdIdx=Math.min(L.length-1,(S.cmdIdx||0)+1);render()}if(e.key==="ArrowUp"){e.preventDefault();S.cmdIdx=Math.max(0,(S.cmdIdx||0)-1);render()}if(e.key==="Enter"&&L[S.cmdIdx]){e.preventDefault();runCmd(L[S.cmdIdx])}}
+});
+/* 해시 라우팅 (새로고침·직접 링크) */
+(function init(){
+ const h=location.hash.slice(1);
+ if(h.startsWith("project/")){const[,p,st]=h.split("/");if(S.projects[p]){S.uploaded=true;S.mapSeries=true;openProject(p,+st||3);return}}
+ if(h&&["home","figures","templates","datasets","presets","exports","settings","messages","start"].includes(h))S.route=h;
+ render();
+})();
+</script>
+</body>
+</html>
