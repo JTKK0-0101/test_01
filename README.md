@@ -5,6 +5,7 @@
 
 - 조사 보고서: [research/report/survey_report.md](research/report/survey_report.md)
 - 스타일 가이드: [research/report/style_guide.md](research/report/style_guide.md)
+- UI 설계 명세: [docs/ui_spec.md](docs/ui_spec.md)
 
 ## 설치
 
