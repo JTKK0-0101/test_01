@@ -1,0 +1,21 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "coastfig"
+version = "0.1.0"
+description = "Publication-quality figures for coastal-engineering papers (journal presets + figure templates)"
+readme = "README.md"
+requires-python = ">=3.9"
+dependencies = ["numpy", "matplotlib>=3.5", "scipy"]
+
+[project.optional-dependencies]
+cmocean = ["cmocean"]
+dev = ["pytest", "cmocean", "pandas"]
+
+[project.scripts]
+coastfig = "coastfig.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["coastfig*"]
