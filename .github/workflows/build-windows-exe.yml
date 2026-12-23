@@ -37,7 +37,7 @@ jobs:
           pyinstaller --noconfirm --onefile --windowed --name WeddingPhotoOrganizer `
             --collect-all mediapipe `
             --add-data "models/face_landmarker.task;models" `
-            --exclude-module matplotlib --exclude-module pytest `
+            --exclude-module pytest `
             app.py
 
       - name: Smoke test - command line mode
