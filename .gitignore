@@ -2,3 +2,8 @@ models/
 __pycache__/
 .pytest_cache/
 sorted/
+build/
+dist/
+*.spec
+sample_*/
+wedding_organizer.log

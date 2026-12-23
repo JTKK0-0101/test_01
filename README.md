@@ -78,6 +78,16 @@ python wedding_organizer.py 사진폴더 -o 결과 --scene-names 신부대기실
 장면 수가 생각과 다르면 `--dry-run` 으로 보면서 `--scene-gap` 을 조정하세요
 (장면이 너무 잘게 나뉘면 값을 키우고, 합쳐지면 줄이기).
 
+## 윈도우 프로그램(.exe)
+
+파이썬 설치 없이 쓰려면 `WeddingPhotoOrganizer.exe` 를 받으세요.
+GitHub 저장소의 **Actions → Build Windows exe → 최근 성공한 실행 → Artifacts** 에서 내려받을 수 있습니다(GitHub 로그인 필요).
+
+- 더블클릭하면 창이 열립니다: 사진 폴더 선택 → (장면 이름 입력) → **미리보기** 로 장면 확인 → **정리 시작**
+- 처음 실행할 때 압축을 푸느라 10~30초 정도 걸릴 수 있습니다.
+- 윈도우 보안 경고(SmartScreen)가 뜨면 "추가 정보 → 실행" 을 누르세요 (서명되지 않은 프로그램이라 뜨는 경고).
+- 명령줄로도 쓸 수 있습니다: `WeddingPhotoOrganizer.exe 사진폴더 --scene-names 신부대기실,입장,본식`
+
 ### 테스트
 ```bash
 python -m pytest tests -q
